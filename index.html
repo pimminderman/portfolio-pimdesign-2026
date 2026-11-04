@@ -71,11 +71,13 @@
       --line: #dbe2ea;
       --card: #ffffff;
       --selected-control-fill: #fff1ee;
+      --selected-control-hover-fill: #fff1ee;
       --selected-control-border: #fda89a;
       --selected-control-text: #171717;
       --selected-control-radius: 6px;
       --selected-control-stroke: 1px;
       --minimum-readable-text: 14px;
+      --content-row-inline-padding: 8px;
       --side-panel-width: 100vw;
       --drawer-shift: -100vw;
       --splash-target-x: calc(50vw - 148px);
@@ -436,7 +438,13 @@
       font: 500 var(--minimum-readable-text)/1 Geist, system-ui, sans-serif;
       text-align: center;
       white-space: nowrap;
-      transition: color 180ms ease;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .portfolio-navigation button:hover {
+      border-color: transparent;
+      background: var(--selected-control-hover-fill);
+      box-shadow: none;
     }
 
     .portfolio-navigation button:hover,
@@ -584,7 +592,7 @@
 
     .settings-option {
       display: grid;
-      grid-template-columns: 20px 1fr auto;
+      grid-template-columns: minmax(0, 1fr) 20px;
       align-items: center;
       gap: 8px;
       min-height: 40px;
@@ -606,43 +614,68 @@
       box-shadow: inset 0 0 0 var(--selected-control-stroke) var(--selected-control-border);
     }
 
-    .settings-option .material-symbols-outlined,
     .settings-toggle .material-symbols-outlined {
       font-size: 18px;
       font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
       line-height: 1;
     }
 
-    .settings-switch {
+    .settings-option-label { min-width: 0; }
+
+    .settings-state-icon {
       position: relative;
-      width: 30px;
-      height: 18px;
-      border: 1px solid #94a3b8;
-      border-radius: 999px;
-      background: #e2e8f0;
-      transition: background-color 160ms ease, border-color 160ms ease;
+      display: grid;
+      width: 20px;
+      height: 20px;
+      color: currentColor;
+      place-items: center;
     }
 
-    .settings-switch::after {
+    .settings-state-icon .material-symbols-outlined {
       position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 1px 2px rgb(15 23 42 / 24%);
-      content: "";
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      inset: 0;
+      display: grid;
+      font-size: 20px;
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+      line-height: 1;
+      opacity: 0;
+      transform: rotate(-35deg) scale(0.65);
+      transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      place-items: center;
     }
 
-    .settings-option[aria-checked="true"] .settings-switch {
-      border-color: var(--views-panel-accent-strong);
-      background: var(--views-panel-accent);
+    .theme-setting[data-state="light"] .settings-icon-moon,
+    .theme-setting[data-state="dark"] .settings-icon-sun {
+      opacity: 1;
+      transform: rotate(0) scale(1);
     }
 
-    .settings-option[aria-checked="true"] .settings-switch::after {
-      transform: translateX(12px);
+    .motion-state-icon {
+      width: 20px;
+      height: 20px;
+      overflow: visible;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: 1.8;
+      transform: rotate(0deg);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .motion-state-icon .motion-slash {
+      stroke-dasharray: 18;
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition: stroke-dashoffset 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+    }
+
+    .motion-setting[data-state="reduced"] .motion-state-icon {
+      transform: rotate(90deg);
+    }
+
+    .motion-setting[data-state="reduced"] .motion-slash {
+      stroke-dashoffset: 18;
+      opacity: 0;
     }
 
     .connect-menu a {
@@ -795,7 +828,7 @@
     .channels a:hover { color: var(--ink); }
 
     .section-heading {
-      padding: 0 8px;
+      padding: 0 var(--content-row-inline-padding);
       text-align: left;
     }
 
@@ -988,7 +1021,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 24px;
-      padding: 16px 8px;
+      padding: 16px var(--content-row-inline-padding);
       border-radius: 8px;
       color: var(--ink);
       font-size: 14px;
@@ -1122,7 +1155,7 @@
 
     .project-item {
       display: block;
-      padding: 16px 8px;
+      padding: 16px var(--content-row-inline-padding);
       border-bottom: 1px solid var(--line);
       color: var(--ink);
       text-decoration: none;
@@ -1153,7 +1186,7 @@
       position: relative;
       width: 100%;
       margin-left: 0;
-      padding: 16px 8px;
+      padding: 16px var(--content-row-inline-padding);
       border-bottom: 1px solid var(--line);
       transition: background 150ms ease;
     }
@@ -1522,7 +1555,7 @@
       aspect-ratio: 16 / 9;
       overflow: hidden;
       border: 1px solid var(--line);
-      border-radius: 7px;
+      border-radius: 6px;
       outline: 1px solid var(--line);
       outline-offset: 4px;
       background: #eef4f6;
@@ -1593,10 +1626,10 @@
     /* Transparency uses an intentionally quiet tab frame: the screen remains the hero. */
     .ui-gallery-frame {
       overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 4px;
+      border: 0;
+      border-radius: 6px;
       background: transparent;
-      box-shadow: 0 3px 12px rgb(15 23 42 / 8%);
+      box-shadow: none;
     }
 
     .ui-gallery-frame .media {
@@ -1936,7 +1969,7 @@
       box-shadow: 0 3px 12px rgb(0 0 0 / 24%);
     }
     body[data-theme="dark"] .views-panel-backdrop { --views-panel-backdrop-rgb: 15 23 42; }
-    body[data-theme="dark"] .portfolio-navigation button:hover { color: #f8fafc; }
+    body[data-theme="dark"] .portfolio-navigation button:hover { color: #171717; }
     body[data-theme="dark"] .portfolio-navigation button[aria-pressed="true"] { color: var(--selected-control-text); }
     body[data-theme="dark"] .views-panel-divider { background: #64748b; }
 
@@ -1965,7 +1998,7 @@
     body[data-theme="dark"] .media { background: #1e293b; color: #cbd5e1; }
     body[data-theme="dark"] .carousel-preview:hover,
     body[data-theme="dark"] .carousel-preview[aria-pressed="true"] { background: #fda89a; }
-    body[data-theme="dark"] .ui-gallery-frame { background: transparent; border-color: #475569; box-shadow: 0 3px 12px rgb(0 0 0 / 22%); }
+    body[data-theme="dark"] .ui-gallery-frame { background: transparent; border-color: transparent; box-shadow: none; }
     body[data-theme="dark"] .ui-gallery-frame .media { background: transparent; }
     body[data-theme="dark"] .ui-gallery .carousel-preview { color: #94a3b8; }
     body[data-theme="dark"] .ui-gallery .carousel-preview:hover { background: transparent; border-color: transparent; color: #f8fafc; }
@@ -2124,9 +2157,9 @@
       }
 
       .section-heading p { white-space: normal; }
-      .row { padding: 16px 0; }
-      .project-item { padding: 16px 0; }
-      .company-list a { padding: 16px 0; }
+      .row,
+      .project-item,
+      .company-list a { padding-inline: var(--content-row-inline-padding); }
 
       .other-projects { margin-top: 72px; }
       .experience-section { margin-top: 56px; }
@@ -2184,6 +2217,7 @@
         margin-left: 0;
       }
       .drawer-content .carousel-previews { justify-content: flex-start; }
+
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2246,15 +2280,19 @@
       </button>
       <div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings" aria-hidden="true" inert hidden>
         <div class="settings-heading" role="presentation">Settings</div>
-        <button class="settings-option theme-setting" type="button" role="menuitemcheckbox" aria-checked="false">
-          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
-          <span>Dark mode</span>
-          <span class="settings-switch" aria-hidden="true"></span>
+        <button class="settings-option theme-setting" type="button" role="menuitem" data-state="light" aria-label="Switch to dark mode">
+          <span class="settings-option-label">Dark mode</span>
+          <span class="settings-state-icon" aria-hidden="true">
+            <span class="material-symbols-outlined settings-icon-moon">dark_mode</span>
+            <span class="material-symbols-outlined settings-icon-sun">light_mode</span>
+          </span>
         </button>
-        <button class="settings-option motion-setting" type="button" role="menuitemcheckbox" aria-checked="false">
-          <span class="material-symbols-outlined" aria-hidden="true">motion_photos_off</span>
-          <span>Reduce motion</span>
-          <span class="settings-switch" aria-hidden="true"></span>
+        <button class="settings-option motion-setting" type="button" role="menuitem" data-state="full" aria-label="Reduce motion">
+          <span class="settings-option-label">Reduce motion</span>
+          <svg class="settings-state-icon motion-state-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <circle cx="10" cy="10" r="6.25"></circle>
+            <path class="motion-slash" d="M4.5 4.5 15.5 15.5"></path>
+          </svg>
         </button>
       </div>
     </div>
@@ -2461,7 +2499,9 @@
               <button class="carousel-preview" type="button" role="tab" aria-label="Full connection" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/certifications-full-connection.svg" data-media-alt="Risk Ledger full connection view for discovered certifications">Full connection</button>
             </div>
             <div class="ui-gallery-frame">
-              <div class="media" role="tabpanel"><video controls muted playsinline src="assets/security-certifications-build.mov"></video></div>
+              <div class="media" role="tabpanel">
+                <video src="assets/security-certifications-build.mov" controls muted playsinline></video>
+              </div>
             </div>
           </div>
           <div class="details">
@@ -2616,7 +2656,12 @@
 
     function setMotionPreference(reduce, { persist = false } = {}) {
       document.documentElement.dataset.motion = reduce ? 'reduce' : 'full';
-      motionSetting?.setAttribute('aria-checked', String(reduce));
+      if (motionSetting) {
+        motionSetting.dataset.state = reduce ? 'reduced' : 'full';
+        const label = motionSetting.querySelector('.settings-option-label');
+        if (label) label.textContent = reduce ? 'Use motion' : 'Reduce motion';
+        motionSetting.setAttribute('aria-label', reduce ? 'Use motion' : 'Reduce motion');
+      }
       if (persist) {
         motionPreference = String(reduce);
         localStorage.setItem('portfolio-reduce-motion', motionPreference);
@@ -2671,7 +2716,12 @@
       }
       document.body.dataset.theme = theme;
       const isDark = theme === 'dark';
-      themeSetting?.setAttribute('aria-checked', String(isDark));
+      if (themeSetting) {
+        themeSetting.dataset.state = isDark ? 'dark' : 'light';
+        const label = themeSetting.querySelector('.settings-option-label');
+        if (label) label.textContent = isDark ? 'Light mode' : 'Dark mode';
+        themeSetting.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
 
       if (shouldAnimate) {
         window.clearTimeout(themeTransitionTimer);
@@ -2759,7 +2809,7 @@
           settingsToggle.focus();
           return;
         }
-        const items = [...settingsMenu.querySelectorAll('[role="menuitemcheckbox"]')];
+        const items = [...settingsMenu.querySelectorAll('[role="menuitem"]')];
         const currentIndex = items.indexOf(document.activeElement);
         if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || currentIndex < 0) return;
         event.preventDefault();
