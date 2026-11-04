@@ -18,7 +18,16 @@
   <meta name="twitter:description" content="Product design stories spanning sustainability data, AI insights and supply-chain security.">
   <meta name="twitter:image" content="https://pimminderman.github.io/portfolio-pimdesign-2026/assets/Pim_photo.jpg">
   <meta name="twitter:image:alt" content="Portrait of Pim Minderman">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      const savedMotion = localStorage.getItem('portfolio-reduce-motion');
+      if (savedMotion === 'true') document.documentElement.dataset.motion = 'reduce';
+      if (savedMotion === 'false') document.documentElement.dataset.motion = 'full';
+    } catch (error) {
+      // The system preference remains the fallback when storage is unavailable.
+    }
+  </script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -486,6 +495,15 @@
       stroke-width: 1.7;
     }
 
+    .connect-toggle .connect-symbol {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      font-size: 15px;
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+      line-height: 1;
+    }
+
     .connect-toggle .connect-chevron {
       width: 12px;
       height: 12px;
@@ -524,6 +542,109 @@
 
     .connect-menu[hidden] { display: none; }
 
+    .settings-control { position: relative; display: inline-flex; }
+
+    .settings-menu {
+      position: absolute;
+      z-index: 15;
+      right: 0;
+      bottom: calc(100% + 8px);
+      display: grid;
+      min-width: 220px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--card);
+      box-shadow: 0 10px 24px rgb(15 23 42 / 16%);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px) scale(0.98);
+      transform-origin: right bottom;
+      visibility: hidden;
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 220ms;
+    }
+
+    .settings-menu.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      visibility: visible;
+      transition-delay: 0ms;
+    }
+
+    .settings-menu[hidden] { display: none; }
+
+    .settings-heading {
+      padding: 8px;
+      color: var(--muted);
+      font: 600 12px/1 Geist, system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .settings-option {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      margin: 0;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: var(--selected-control-radius);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font: 400 var(--minimum-readable-text)/1.2 Geist, system-ui, sans-serif;
+      text-align: left;
+    }
+
+    .settings-option:hover,
+    .settings-option:focus-visible {
+      outline: none;
+      background: var(--selected-control-fill);
+      box-shadow: inset 0 0 0 var(--selected-control-stroke) var(--selected-control-border);
+    }
+
+    .settings-option .material-symbols-outlined,
+    .settings-toggle .material-symbols-outlined {
+      font-size: 18px;
+      font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+      line-height: 1;
+    }
+
+    .settings-switch {
+      position: relative;
+      width: 30px;
+      height: 18px;
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .settings-switch::after {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgb(15 23 42 / 24%);
+      content: "";
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-option[aria-checked="true"] .settings-switch {
+      border-color: var(--views-panel-accent-strong);
+      background: var(--views-panel-accent);
+    }
+
+    .settings-option[aria-checked="true"] .settings-switch::after {
+      transform: translateX(12px);
+    }
+
     .connect-menu a {
       display: flex;
       align-items: center;
@@ -561,73 +682,11 @@
       transition: color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .views-panel .theme-icon {
-      position: absolute;
-      width: 17px;
-      height: 17px;
-      overflow: visible;
-      fill: none;
-      stroke: currentColor;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-width: 1.8;
-    }
-
-    .views-panel .theme-icon--sun,
-    .views-panel .theme-icon--moon {
-      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .views-panel .theme-icon--sun {
-      opacity: 1;
-      transform: rotate(0deg) scale(1);
-    }
-
-    .views-panel .theme-icon--moon {
-      opacity: 0;
-      transform: rotate(-36deg) scale(0.58);
-    }
-
     .views-panel .theme-toggle:hover {
       color: var(--ink);
       transform: scale(1.08);
     }
     .views-panel .theme-toggle:focus-visible { outline-offset: 3px; }
-
-    .views-panel .theme-label {
-      position: absolute;
-      white-space: nowrap;
-    }
-
-    .views-panel .theme-label {
-      z-index: 2;
-      bottom: calc(100% + 10px);
-      left: 50%;
-      width: max-content;
-      height: auto;
-      padding: 6px 8px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--card);
-      box-shadow: 0 4px 12px rgb(15 23 42 / 12%);
-      clip: auto;
-      color: var(--ink);
-      font: 500 var(--minimum-readable-text)/1 Geist, system-ui, sans-serif;
-      opacity: 0;
-      overflow: visible;
-      pointer-events: none;
-      transform: translate(-50%, 4px);
-      visibility: hidden;
-      transition: opacity 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 180ms;
-    }
-
-    .views-panel .theme-toggle:hover .theme-label,
-    .views-panel .theme-toggle:focus-visible .theme-label {
-      opacity: 1;
-      transform: translate(-50%, 0);
-      visibility: visible;
-      transition-delay: 0ms;
-    }
 
     .header,
     .intro,
@@ -1880,14 +1939,6 @@
     body[data-theme="dark"] .portfolio-navigation button:hover { color: #f8fafc; }
     body[data-theme="dark"] .portfolio-navigation button[aria-pressed="true"] { color: var(--selected-control-text); }
     body[data-theme="dark"] .views-panel-divider { background: #64748b; }
-    body[data-theme="dark"] .views-panel .theme-icon--sun {
-      opacity: 0;
-      transform: rotate(36deg) scale(0.58);
-    }
-    body[data-theme="dark"] .views-panel .theme-icon--moon {
-      opacity: 1;
-      transform: rotate(0deg) scale(1);
-    }
 
     body[data-theme="light"] { color-scheme: light; }
     body[data-theme="dark"] :where(a, button):focus-visible { outline-color: #5eead4; }
@@ -1959,9 +2010,10 @@
         padding-inline: 12px;
       }
 
-      .views-panel .connect-toggle > svg:not(.connect-chevron) {
+      .views-panel .connect-toggle .connect-symbol {
         width: 18px;
         height: 18px;
+        font-size: 18px;
       }
 
       .views-panel .theme-toggle {
@@ -1972,6 +2024,11 @@
       .views-panel-divider { height: 28px; }
 
       .connect-menu a {
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+
+      .settings-option {
         min-height: 44px;
         padding: 10px 12px;
       }
@@ -1995,15 +2052,31 @@
         left: 50%;
         width: calc(100% - 32px);
       }
-      .views-panel .connect-toggle {
-        min-width: 48px;
-        min-height: 48px;
-        padding-inline: 12px;
+      .portfolio-navigation {
+        justify-content: space-between;
       }
-      .views-panel .connect-toggle > svg:not(.connect-chevron) {
+      .portfolio-navigation button {
+        min-height: 40px;
+      }
+      .views-panel .connect-toggle {
+        justify-content: center;
+        width: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0;
+      }
+      .views-panel .connect-toggle .connect-symbol {
         width: 18px;
         height: 18px;
+        font-size: 18px;
       }
+      .connect-label,
+      .connect-chevron { display: none; }
+      .views-panel .theme-toggle {
+        width: 40px;
+        height: 40px;
+      }
+      .views-panel-divider { height: 24px; }
       .portfolio-navigation::before {
         top: 4px;
         bottom: 4px;
@@ -2015,22 +2088,13 @@
       @media (max-width: 460px) {
         .views-panel { gap: 6px; padding: 8px; }
         .portfolio-navigation { gap: 6px; }
-        .portfolio-navigation button { padding-inline: 3px; font-size: var(--minimum-readable-text); }
         .views-panel-divider { margin-inline: 1px; }
-        .views-panel .connect-toggle {
-          justify-content: center;
-          width: 48px;
-          padding: 0;
-        }
-        .connect-label,
-        .connect-chevron { display: none; }
       }
 
       @media (max-width: 360px) {
         .views-panel,
         .portfolio-navigation { gap: 4px; }
         .views-panel-divider { display: none; }
-        .portfolio-navigation button { padding-inline: 1px; font-size: var(--minimum-readable-text); }
       }
 
       .akqa-work-preview,
@@ -2135,6 +2199,18 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    html[data-motion="reduce"] .page-splash { display: none !important; }
+    html[data-motion="reduce"] body.is-splashing .site-content { visibility: visible; opacity: 1; }
+
+    html[data-motion="reduce"] *,
+    html[data-motion="reduce"] *::before,
+    html[data-motion="reduce"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   </style>
 </head>
 <body data-portfolio-view="story" class="is-splashing">
@@ -2151,7 +2227,7 @@
     </nav>
     <div class="connect-control">
       <button class="connect-toggle" type="button" aria-label="Connect" aria-expanded="false" aria-haspopup="menu" aria-controls="connect-menu">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.8 4.3a8 8 0 0 1 5.9 5.9M19.7 13.8a8 8 0 0 1-5.9 5.9M10.2 19.7a8 8 0 0 1-5.9-5.9M4.3 10.2a8 8 0 0 1 5.9-5.9"/><circle cx="12" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+        <span class="material-symbols-outlined connect-symbol" aria-hidden="true">language</span>
         <span class="connect-label">Connect</span>
         <svg class="connect-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>
       </button>
@@ -2164,11 +2240,24 @@
       </div>
     </div>
     <span class="views-panel-divider" aria-hidden="true"></span>
-    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-      <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.28 5.28 6.7 6.7M17.3 17.3l1.42 1.42M18.72 5.28 17.3 6.7M6.7 17.3l-1.42 1.42"/></svg>
-      <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.1 15.2A8.25 8.25 0 0 1 8.8 3.9a8.25 8.25 0 1 0 11.3 11.3Z"/></svg>
-      <span class="theme-label">Dark mode</span>
-    </button>
+    <div class="settings-control">
+      <button class="theme-toggle settings-toggle" type="button" aria-label="Settings" aria-expanded="false" aria-haspopup="menu" aria-controls="settings-menu">
+        <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+      </button>
+      <div id="settings-menu" class="settings-menu" role="menu" aria-label="Settings" aria-hidden="true" inert hidden>
+        <div class="settings-heading" role="presentation">Settings</div>
+        <button class="settings-option theme-setting" type="button" role="menuitemcheckbox" aria-checked="false">
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+          <span>Dark mode</span>
+          <span class="settings-switch" aria-hidden="true"></span>
+        </button>
+        <button class="settings-option motion-setting" type="button" role="menuitemcheckbox" aria-checked="false">
+          <span class="material-symbols-outlined" aria-hidden="true">motion_photos_off</span>
+          <span>Reduce motion</span>
+          <span class="settings-switch" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
   </aside>
   <section id="about" class="intro">
     <img class="portrait" src="assets/Pim_photo.jpg" alt="Portrait of Pim Minderman">
@@ -2511,7 +2600,33 @@
   </aside>
 
   <script>
-    const themeToggle = document.querySelector('.theme-toggle');
+    const settingsControl = document.querySelector('.settings-control');
+    const settingsToggle = document.querySelector('.settings-toggle');
+    const settingsMenu = document.querySelector('.settings-menu');
+    const themeSetting = document.querySelector('.theme-setting');
+    const motionSetting = document.querySelector('.motion-setting');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let motionPreference = localStorage.getItem('portfolio-reduce-motion');
+
+    function shouldReduceMotion() {
+      if (motionPreference === 'true') return true;
+      if (motionPreference === 'false') return false;
+      return reduceMotionQuery.matches;
+    }
+
+    function setMotionPreference(reduce, { persist = false } = {}) {
+      document.documentElement.dataset.motion = reduce ? 'reduce' : 'full';
+      motionSetting?.setAttribute('aria-checked', String(reduce));
+      if (persist) {
+        motionPreference = String(reduce);
+        localStorage.setItem('portfolio-reduce-motion', motionPreference);
+      }
+    }
+
+    setMotionPreference(shouldReduceMotion());
+    reduceMotionQuery.addEventListener('change', () => {
+      if (motionPreference === null) setMotionPreference(shouldReduceMotion());
+    });
 
     const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
     const touchPointerQuery = window.matchMedia('(hover: none), (pointer: coarse)');
@@ -2535,7 +2650,7 @@
     }
 
     document.addEventListener('pointerdown', (event) => {
-      if (!touchPointerQuery.matches || event.pointerType === 'mouse') return;
+      if (!touchPointerQuery.matches || event.pointerType === 'mouse' || shouldReduceMotion()) return;
       const pressDot = document.createElement('span');
       pressDot.className = 'touch-press-dot';
       pressDot.setAttribute('aria-hidden', 'true');
@@ -2548,7 +2663,7 @@
     let themeTransitionTimer = null;
 
     function setTheme(theme, { animate = false } = {}) {
-      const shouldAnimate = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldAnimate = animate && !shouldReduceMotion();
       if (shouldAnimate) {
         document.body.classList.add('is-theme-changing');
         // Commit the transition class before changing the colour tokens.
@@ -2556,9 +2671,7 @@
       }
       document.body.dataset.theme = theme;
       const isDark = theme === 'dark';
-      themeToggle.setAttribute('aria-pressed', String(isDark));
-      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      themeToggle.querySelector('.theme-label').textContent = isDark ? 'Light mode' : 'Dark mode';
+      themeSetting?.setAttribute('aria-checked', String(isDark));
 
       if (shouldAnimate) {
         window.clearTimeout(themeTransitionTimer);
@@ -2591,10 +2704,85 @@
     localStorage.removeItem('portfolio-theme');
     setTheme(getTimeBasedTheme());
     scheduleThemeChange();
-    themeToggle.addEventListener('click', () => {
+    themeSetting?.addEventListener('click', () => {
       const nextTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
       setTheme(nextTheme, { animate: true });
     });
+
+    motionSetting?.addEventListener('click', () => {
+      setMotionPreference(!shouldReduceMotion(), { persist: true });
+    });
+
+    let closeSettingsMenu = () => {};
+    let closeConnectMenu = () => {};
+
+    if (settingsControl && settingsToggle && settingsMenu) {
+      let settingsCloseTimer = null;
+      const setSettingsMenu = (isOpen, { focusFirst = false } = {}) => {
+        window.clearTimeout(settingsCloseTimer);
+        settingsToggle.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          settingsMenu.hidden = false;
+          settingsMenu.inert = false;
+          settingsMenu.removeAttribute('inert');
+          settingsMenu.setAttribute('aria-hidden', 'false');
+          window.requestAnimationFrame(() => settingsMenu.classList.add('is-open'));
+          if (focusFirst) window.requestAnimationFrame(() => themeSetting?.focus());
+          return;
+        }
+
+        settingsMenu.classList.remove('is-open');
+        settingsMenu.inert = true;
+        settingsMenu.setAttribute('inert', '');
+        settingsMenu.setAttribute('aria-hidden', 'true');
+        settingsCloseTimer = window.setTimeout(() => {
+          if (!settingsMenu.classList.contains('is-open')) settingsMenu.hidden = true;
+        }, shouldReduceMotion() ? 0 : 220);
+      };
+
+      closeSettingsMenu = () => setSettingsMenu(false);
+
+      settingsToggle.addEventListener('click', () => {
+        closeConnectMenu();
+        setSettingsMenu(settingsToggle.getAttribute('aria-expanded') !== 'true');
+      });
+
+      settingsToggle.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        setSettingsMenu(true, { focusFirst: true });
+      });
+
+      settingsControl.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          setSettingsMenu(false);
+          settingsToggle.focus();
+          return;
+        }
+        const items = [...settingsMenu.querySelectorAll('[role="menuitemcheckbox"]')];
+        const currentIndex = items.indexOf(document.activeElement);
+        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || currentIndex < 0) return;
+        event.preventDefault();
+        const nextIndex = event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? items.length - 1
+            : event.key === 'ArrowDown'
+              ? (currentIndex + 1) % items.length
+              : (currentIndex - 1 + items.length) % items.length;
+        items[nextIndex]?.focus();
+      });
+
+      settingsControl.addEventListener('focusout', () => {
+        window.setTimeout(() => {
+          if (!settingsControl.contains(document.activeElement)) setSettingsMenu(false);
+        });
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!settingsControl.contains(event.target)) setSettingsMenu(false);
+      });
+    }
 
     const connectControl = document.querySelector('.connect-control');
     const connectToggle = document.querySelector('.connect-toggle');
@@ -2623,10 +2811,13 @@
         connectMenu.setAttribute('aria-hidden', 'true');
         connectCloseTimer = window.setTimeout(() => {
           if (!connectMenu.classList.contains('is-open')) connectMenu.hidden = true;
-        }, 220);
+        }, shouldReduceMotion() ? 0 : 220);
       };
 
+      closeConnectMenu = () => setConnectMenu(false);
+
       connectToggle.addEventListener('click', () => {
+        closeSettingsMenu();
         setConnectMenu(connectToggle.getAttribute('aria-expanded') !== 'true');
       });
 
@@ -2690,7 +2881,7 @@
       document.body.classList.remove('portfolio-view-list-entering');
       document.body.classList.remove('portfolio-view-list-leaving', 'portfolio-view-story-entering');
 
-      if (!animate || !currentView || currentView === view || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!animate || !currentView || currentView === view || shouldReduceMotion()) {
         storyView.classList.remove('is-leaving');
         applyPortfolioView(view);
         return;
@@ -2751,10 +2942,10 @@
       setPortfolioView(config.view, animate);
 
       if (!scroll) return;
-      const shouldReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduceMotion = shouldReduceMotion();
       navigationTimer = window.setTimeout(() => {
-        config.element.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth', block: 'start' });
-      }, shouldChangeView && animate ? 340 : 0);
+        config.element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }, shouldChangeView && animate && !reduceMotion ? 340 : 0);
     }
 
     setNavigationTarget('about');
@@ -2769,7 +2960,6 @@
     const pageSplash = document.querySelector('.page-splash');
     const splashPortrait = document.querySelector('.portrait');
     const splashPortraitReveal = document.querySelector('.splash-portrait-reveal');
-    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function alignSplashToPortrait() {
       if (!splashPortrait) return;
@@ -2810,7 +3000,7 @@
       window.setTimeout(() => pageSplash.remove(), 440);
     }
 
-    if (reduceMotionQuery.matches) {
+    if (shouldReduceMotion()) {
       document.body.classList.remove('is-splashing');
       pageSplash.remove();
     } else {
@@ -3064,7 +3254,7 @@
 
       if (ensureVisible) {
         activePreview.scrollIntoView({
-          behavior: reduceMotionQuery.matches ? 'auto' : 'smooth',
+          behavior: shouldReduceMotion() ? 'auto' : 'smooth',
           block: 'nearest',
           inline: 'nearest'
         });
@@ -3112,7 +3302,7 @@
       };
 
       window.clearTimeout(mediaChangeTimer);
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (shouldReduceMotion()) {
         replaceMedia();
         return;
       }
@@ -3156,6 +3346,7 @@
     });
 
     function closeAll(animate = true) {
+      animate = animate && !shouldReduceMotion();
       window.clearTimeout(contentTimer);
       window.clearTimeout(closeTimer);
       window.clearTimeout(mediaChangeTimer);
@@ -3205,13 +3396,13 @@
     function openSnapshot(row) {
       const isSwitching = Boolean(activeRow);
       closeAll(false);
-      replaceDrawerContent(row, isSwitching);
+      replaceDrawerContent(row, isSwitching && !shouldReduceMotion());
       row.querySelector('.trigger').setAttribute('aria-expanded', 'true');
       row.classList.add('is-active');
       activeRow = row;
       updateSnapshotMetadata(row);
       document.body.classList.add('snapshot-open');
-      window.setTimeout(() => drawer.querySelector('.close')?.focus(), isSwitching ? 150 : 0);
+      window.setTimeout(() => drawer.querySelector('.close')?.focus(), isSwitching && !shouldReduceMotion() ? 150 : 0);
     }
 
     function navigateToSnapshot(row) {
