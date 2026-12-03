@@ -78,8 +78,10 @@
       --selected-control-stroke: 1px;
       --minimum-readable-text: 14px;
       --content-row-inline-padding: 8px;
-      --side-panel-width: 100vw;
-      --drawer-shift: -100vw;
+      --drawer-inset: 16px;
+      --drawer-left: clamp(16px, 6vw, 88px);
+      --side-panel-width: calc(100vw - var(--drawer-left) - var(--drawer-inset));
+      --drawer-shift: 0px;
       --splash-target-x: calc(50vw - 148px);
       --splash-target-y: 144px;
       --splash-portrait-width: 128px;
@@ -939,6 +941,18 @@
 
     .portfolio-story p + p { margin-top: 24px; }
 
+    .process-tools .decision-list li { padding-left: 0; }
+    .process-tools .decision-list li::before { display: none; }
+
+    .work-subheading {
+      margin: 0 0 8px;
+      padding: 0 var(--content-row-inline-padding);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
     .case-index-section .section-heading .heading,
     .other-projects .section-heading .heading,
     .experience-section .section-heading .heading {
@@ -1351,29 +1365,37 @@
     }
     body[data-theme="dark"] .project-item--snapshot.is-active p { color: #cbd5e1; }
 
+    html:has(body.snapshot-open), body.snapshot-open {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     .popover {
       position: fixed;
       z-index: 20;
-      top: 0;
-      right: 0;
-      bottom: 0;
+      top: max(var(--drawer-inset), env(safe-area-inset-top, 0px));
+      right: max(var(--drawer-inset), env(safe-area-inset-right, 0px));
+      bottom: max(var(--drawer-inset), env(safe-area-inset-bottom, 0px));
       left: auto;
       width: var(--side-panel-width);
       max-height: none;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
       padding: 24px;
-      border: 0;
-      border-left: 1px solid #d8e0e8;
-      border-radius: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--selected-control-radius);
       background: var(--card);
-      box-shadow: -20px 0 52px rgb(15 23 42 / 18%);
+      box-shadow: 0 8px 32px rgb(15 23 42 / 10%);
       opacity: 1;
       visibility: hidden;
       /* Rest fully outside the viewport; this prevents a close-time snap back. */
-      transform: translateX(100%);
+      transform: translateX(calc(100% + var(--drawer-inset) + 40px));
       pointer-events: none;
       transition: transform 760ms var(--drawer-ease), visibility 0s linear 760ms;
     }
+
+    .shared-drawer::-webkit-scrollbar { display: none; }
 
     .snapshot-template {
       display: none;
@@ -1389,12 +1411,13 @@
 
     body.snapshot-open.snapshot-closing .shared-drawer {
       pointer-events: none;
-      transform: translateX(100%);
+      transform: translateX(calc(100% + var(--drawer-inset) + 40px));
       transition: transform 620ms var(--drawer-sweep), visibility 0s linear 620ms;
     }
 
     .drawer-header {
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
       justify-content: space-between;
       gap: 16px;
@@ -1405,7 +1428,49 @@
     .drawer-title {
       margin: 0;
       color: var(--ink);
-      font: 600 16px/1.25 Geist, system-ui, sans-serif;
+      font: 600 14px/1.25 Geist, system-ui, sans-serif;
+    }
+
+    .drawer-heading {
+      min-width: 0;
+      width: fit-content;
+      max-width: 100%;
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .drawer-heading-copy { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0; background: transparent; }
+    .drawer-company-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px; border: 1px solid #334155; border-radius: 6px; background: #202b39; color: #fff; }
+    .drawer-company-icon--clarity { border-color: transparent; background: transparent; }
+    .drawer-company-icon:empty { display: none; }
+    .drawer-company-icon > svg, .drawer-company-icon > img { width: 24px; height: 24px; object-fit: contain; }
+    .drawer-company-icon > img { filter: brightness(0) invert(1); }
+    .drawer-company-icon--clarity > img { filter: none; }
+    body[data-theme="dark"] .drawer-company-icon--clarity > img { filter: grayscale(1) brightness(0) invert(1); }
+    .drawer-subtitle { margin: 5px 0 0; color: var(--muted); font: 400 14px/1.4 Geist, system-ui, sans-serif; }
+    .drawer-subtitle:empty { display: none; }
+
+    /* Keep the project panel full-height while only the story scrolls. */
+    .shared-drawer.has-project-panel { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; padding: 32px; overflow: hidden; border-radius: 6px; background: linear-gradient(135deg, color-mix(in srgb, var(--card) 92%, #a8d9ee 8%), color-mix(in srgb, var(--card) 96%, #d8c7f0 4%)); backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); }
+    .has-project-panel .drawer-header { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 24px; min-height: 0; padding: 0 24px 24px; border-bottom: 0; border-right: 1px solid var(--line); }
+    .has-project-panel .drawer-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .has-project-panel .drawer-heading-copy { gap: 10px; }
+    .has-project-panel .drawer-title { font-size: 16px; }
+    .has-project-panel .drawer-subtitle { margin: 0; line-height: 1.5; }
+    .has-project-panel .drawer-content { min-height: 0; min-width: 0; padding: 0 32px 32px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .has-project-panel .drawer-content::-webkit-scrollbar { display: none; }
+    .has-project-panel .details.case-story { padding-top: 0; }
+    body[data-theme="dark"] .has-project-panel .details.case-story { --ink: #111827; --muted: #536579; --line: #dce4eb; --card: #fff; color: #111827; background: #fff; border-radius: 4px; }
+    .has-project-panel .case-story .case-introduction { padding-top: 0; }
+    .has-project-panel .case-story .case-hero { padding: 0 24px 24px; }
+    @media (max-width: 767px) {
+      .shared-drawer.has-project-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px; padding: 20px; }
+      .has-project-panel .drawer-content { padding: 0 20px 20px; }
+      .has-project-panel .drawer-header { flex-direction: row; gap: 16px; padding: 0 12px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .has-project-panel .drawer-heading { flex-direction: row; gap: 12px; }
+      .has-project-panel .drawer-heading-copy { gap: 4px; }
+      .has-project-panel .drawer-title { font-size: 14px; }
+      .has-project-panel .drawer-subtitle { font-size: 13px; }
     }
 
     .drawer-header .close {
@@ -1730,6 +1795,88 @@
     }
 
     .details { padding: 22px 0 2px; }
+    .details.case-story { margin: 0; padding: 12px 0 32px; }
+    .case-story > section { scroll-margin-top: 20px; }
+    .case-story .case-hero {
+      margin: 0 0 16px;
+      padding: clamp(18px, 4vw, 56px);
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .case-hero img { display: block; width: 100%; max-width: 1040px; margin: 0 auto; height: auto; border-radius: 12px; clip-path: inset(1.9608% 2.3077% 3.9216% 0 round 12px); }
+    /* Crop only the SVG's transparent canvas margins so all four visible
+       screenshot edges sit exactly 16px inside the dark frame. */
+    .case-hero-screen { position: relative; overflow: hidden; border-radius: 4px; }
+    .case-hero-screen img { position: absolute; top: 0; left: 0; width: 102.362205%; max-width: none; margin: 0; transform: translateY(-1.960784%); border-radius: 0; clip-path: none; }
+    .case-hero-screen video { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 4px; }
+    .case-story > section { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px 16px; margin: 0 0 28px; }
+    .case-story > section > * { grid-column: 2; min-width: 0; }
+    .case-story > section > h4 { grid-column: 1; grid-row: 1; }
+    .case-story .case-introduction { padding: 12px 0 24px; border-bottom: 1px solid var(--line); }
+    .case-story .case-introduction > * { grid-column: 1 / -1; }
+    .case-story .case-visual-caption { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .case-story .case-discovery { padding: 20px; border: 1px solid var(--line); border-radius: var(--selected-control-radius); background: #fff; overflow: hidden; }
+    .case-story .case-discovery > iframe { grid-column: 1 / -1; display: block; width: 100%; height: 240px; border: 0; border-radius: var(--selected-control-radius); background: #fff; }
+    .case-story h3 { margin: 0; color: var(--ink); font-size: 22px; line-height: 1.3; letter-spacing: -.025em; }
+    .case-story h4 { margin: 2px 0 0; color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.45; }
+    .details.case-story p { font-size: 14px; line-height: 1.65; }
+    .case-story .outcome-callout { margin: 0; padding: 16px 20px; border-left: 3px solid #438d67; border-radius: 0 var(--selected-control-radius) var(--selected-control-radius) 0; background: #eaf6ee; color: #173d29; }
+    .case-story .outcome-callout p { margin: 0; color: inherit; font-weight: 500; }
+    .case-story .decision-list { gap: 12px; }
+    .case-story .decision-list li { font-size: 14px; line-height: 1.65; }
+    .case-story .case-visuals { padding-top: 24px; border-top: 1px solid var(--line); }
+    .case-story .case-visuals > p { margin-bottom: 6px; }
+    .case-story .case-visuals > .media-carousel { grid-column: 1 / -1; }
+    .case-story .decision-example { padding-top: 28px; border-top: 1px solid var(--line); }
+    .case-story .decision-example#certification-decision-1 { padding-top: 0; border-top: 0; }
+    .decision-example-content { display: grid; gap: 10px; }
+    .case-story > .design-decisions--chapter { display: block; padding-top: 28px; border-top: 1px solid var(--line); }
+    .design-decisions--chapter > h3 { font-size: 18px; margin-bottom: 12px; }
+    .design-decisions--chapter > p { margin: 0 0 12px; padding-bottom: 24px; }
+    .design-decisions--chapter .decision-example { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0 0 32px; }
+    .design-decisions--chapter .decision-example > .decision-example-content { grid-column: 1; width: 100%; }
+    .decision-example-title { margin: 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
+    .case-story .decision-example--supplier-types { display: block; text-align: left; }
+    .case-story .decision-example--supplier-types .decision-example-content > h4,
+    .case-story .case-support.process-tools > h4 { margin: 0 0 12px; color: var(--ink); font-size: 18px; line-height: 1.4; }
+    .case-story .case-support.process-tools { display: block; }
+    .decision-rationale { max-width: 72ch; margin: 0; font-size: 14px; line-height: 1.75; }
+    .case-story > section:not(.case-introduction):not(.case-visuals) > p { max-width: 72ch; }
+    body[data-theme="dark"] .case-story .outcome-callout { border-left-color: #7bc99a; background: #193b2b; color: #e1f5e8; }
+    .decision-example-grid { display: grid; grid-template-columns: repeat(var(--example-columns, 1), minmax(0, 1fr)); gap: 12px; }
+    .decision-example-grid--layered { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .decision-example-grid--layered figure:last-child { grid-column: 1 / -1; width: calc(50% - 10px); justify-self: start; }
+    .decision-example figure { min-width: 0; margin: 0; }
+    .decision-example-media { padding: 0; border-radius: 0; background: transparent; overflow: visible; }
+    .decision-example-media img, .decision-example-media video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+    .decision-example-media--prototype { padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .decision-example-media--prototype iframe { display: block; width: 100%; height: 320px; border: 0; border-radius: 0; background: transparent; overflow: hidden; }
+    .decision-example-placeholder { display: grid; place-content: center; gap: 8px; min-height: 180px; padding: 20px 12px; border: 1px dashed var(--line); border-radius: 12px; background: var(--bg); text-align: center; color: var(--muted); }
+    .decision-example-placeholder strong { color: var(--ink); font-size: 14px; font-weight: 500; }
+    .decision-example-placeholder span { font-size: 12px; }
+    .decision-example figcaption { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .case-story .design-decisions li { scroll-margin-top: 24px; }
+    .case-story .design-decisions li:target { background: var(--selected-control-fill); border-radius: 6px; }
+    .case-story > .case-chapter-title { margin: 8px 0 24px; font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
+    .case-story .design-decisions--stacked > h3,
+    .case-story .design-decisions--stacked > ul { grid-column: 1 / -1; }
+    .case-story .design-decisions--stacked > h3 { margin: 8px 0 8px; font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
+    @media (max-width: 900px) { .decision-example-grid { grid-template-columns: repeat(min(var(--example-columns, 1), 2), minmax(0, 1fr)); } }
+    @media (max-width: 600px) {
+      .case-story .decision-example > .decision-example-content { grid-column: 1 / -1; }
+      .decision-example-grid { grid-template-columns: 1fr; }
+      .decision-example-grid--layered figure:last-child { grid-column: auto; width: auto; }
+      .decision-example-media--prototype iframe { height: 280px; }
+    }
+    .case-story .case-support { padding-top: 24px; border-top: 1px solid var(--line); }
+    .case-story .case-support .decision-list li { font-size: 14px; }
+    @media (max-width: 600px) {
+      .details.case-story { padding-top: 4px; }
+      .case-story > section { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
+      .case-story .case-discovery { padding: 12px; }
+    }
     .details > div {
       display: grid;
       grid-template-columns: 110px minmax(0, 1fr);
@@ -1790,7 +1937,7 @@
       overflow: hidden;
       padding: 8px;
       border: 1px solid var(--line);
-      border-radius: 2px;
+      border-radius: var(--selected-control-radius);
       background: rgb(255 255 255 / 60%);
       color: var(--ink);
       font: 500 var(--minimum-readable-text)/1 Geist, system-ui, sans-serif;
@@ -1813,7 +1960,7 @@
       width: 72px;
       height: 64px;
       border: 1px solid var(--line);
-      border-radius: 2px;
+      border-radius: var(--selected-control-radius);
       object-fit: cover;
     }
 
@@ -1892,12 +2039,49 @@
       background: #fff1ee;
     }
 
+    .drawer-header .drawer-back {
+      position: relative;
+      top: auto;
+      right: auto;
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      padding: 0;
+      gap: 6px;
+      border-radius: var(--selected-control-radius);
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: 500 14px/1 Geist, system-ui, sans-serif;
+    }
+    .drawer-back svg { width: 14px; height: 14px; flex: none; }
+    .drawer-header .drawer-back:focus-visible { outline-width: 1px; outline-offset: 2px; }
+    .drawer-header .drawer-back:hover { background: var(--selected-control-hover-fill); color: var(--selected-control-text); border-color: var(--selected-control-border); }
+    @media (hover: hover) and (pointer: fine) {
+      /* Keep the hover target under the pointer while the drawer shifts. */
+      .drawer-back::before { content: ''; position: absolute; inset: -8px -8px -8px -14px; }
+      html[data-motion="full"] body.snapshot-open:not(.snapshot-closing) .shared-drawer:has(.drawer-back:hover) {
+        transform: translateX(10px);
+        transition: transform 180ms ease-out;
+      }
+    }
+
     .footer {
       margin: 80px auto 0;
-      padding: 18px 0 32px;
-      border-top: 1px solid var(--line);
+      padding: 18px 20px;
+      border: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--card) 74%, transparent);
+      box-shadow: 0 8px 28px rgb(15 23 42 / 8%);
       color: var(--muted);
       font-size: var(--minimum-readable-text);
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .footer {
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+      }
     }
 
     .footer-top,
@@ -2186,8 +2370,9 @@
     }
 
     @media (max-width: 767px) {
-      /* Keep the mobile drawer full-width, but use the same coordinated sweep as desktop. */
-      :root { --side-panel-width: 100vw; --drawer-shift: -100vw; }
+      /* Retain a small inset even on narrow screens. */
+      :root { --drawer-inset: 8px; --drawer-left: 8px; }
+      .shared-drawer { padding: 16px; }
 
       body.snapshot-open .views-panel,
       body.snapshot-open .views-panel-backdrop {
@@ -2198,8 +2383,7 @@
 
     /* Tailwind-aligned drawer touchpoints: md 768px, lg 1024px, xl 1280px, 2xl 1536px. */
     @media (min-width: 768px) {
-      /* Keep a recognisable slice of the page in view while the 80% drawer opens. */
-      :root { --side-panel-width: 80vw; --drawer-shift: -20vw; }
+      /* Near-full width, with the homepage aligned beneath its left edge. */
       body.snapshot-open .site-content {
         width: 100%;
         margin-right: 0;
@@ -2305,16 +2489,17 @@
   <main class="work">
     <section class="portfolio-story" aria-labelledby="portfolio-story-heading">
       <h2 id="portfolio-story-heading">Heya, I’m Pim.</h2>
-      <p>I design products. But before that, I prototype, research and validate; build a deep understanding of the problem and product; ship small UI updates and update larger UI patterns; write and update copy; map out flows; define content architecture; and analyse user behaviour and data.</p>
+      <p>I’m a freelance Senior Designer, building products and services.</p>
+      <p>My speciality is making complex, data-intensive B2B products easier to use, often in domains shaped by data science. I validate ideas early, prototype quickly and ship improvements for teams with different roles, needs and workflows.</p>
       <p>I began exploring how technology, art and business can work together at design agency <span class="akqa-story-wrapper"><a class="story-external-link" href="https://www.akqa.com/" target="_blank" rel="noreferrer">AKQA</a><span class="akqa-work-preview" role="status" aria-live="polite" aria-label="Selected AKQA project preview"><video class="akqa-work-preview-video" muted playsinline loop preload="metadata"></video><span class="work-preview-copy"><strong></strong><span></span></span></span></span>. Moving into technology products, I redesigned a future-proof information architecture for <span class="proquo-story-wrapper"><a class="story-external-link" href="https://brandtraction.co.uk/" target="_blank" rel="noreferrer">Traction</a><span class="proquo-work-preview" role="status" aria-live="polite" aria-label="Selected ProQuo AI project preview"><video class="proquo-work-preview-video" muted playsinline loop preload="metadata"></video><span class="work-preview-copy"><strong></strong><span></span></span></span></span>’s brand-strategy features. In sustainable fintech at <a class="story-external-link" href="https://clarity.ai/" target="_blank" rel="noreferrer">Clarity AI</a>, I identified the need for <a class="case-link" href="?case=transparency" data-case-target="transparency">more transparent ESG data</a> and found ways to make it <a class="case-link" href="?case=ai-insights" data-case-target="ai-insights">easier to navigate and reuse</a>. At <a class="story-external-link" href="https://www.riskledger.com/" target="_blank" rel="noreferrer">Risk Ledger</a>, I helped security teams understand supplier-network risk through <a class="case-link" href="?case=domain-assets" data-case-target="domain-assets">automated asset discovery</a> and <a class="case-link" href="?case=certifications" data-case-target="certifications">security-certification discovery</a>.</p>
-      <p>I <strong>validate early, prototype quickly and ship.</strong> Outside product work, I write <a class="story-external-link" href="https://productbypim.substack.com/" target="_blank" rel="noreferrer">Product by Pim</a>, build <a class="story-external-link" href="https://pimminderman.github.io/sharped/" target="_blank" rel="noreferrer">Sharped</a> and this portfolio’s <a class="story-external-link" href="https://github.com/pimminderman/portfolio-pimdesign-2026/blob/main/DESIGN_SYSTEM.md" target="_blank" rel="noreferrer">design system</a>, and occasionally trade pixels for paintbrushes and carpentry tools.</p>
+      <p>Outside product work, I write <a class="story-external-link" href="https://productbypim.substack.com/" target="_blank" rel="noreferrer">Product by Pim</a>, build <a class="story-external-link" href="https://pimminderman.github.io/sharped/" target="_blank" rel="noreferrer">Sharped</a> and this portfolio’s <a class="story-external-link" href="https://github.com/pimminderman/portfolio-pimdesign-2026/blob/main/DESIGN_SYSTEM.md" target="_blank" rel="noreferrer">design system</a>, and occasionally trade pixels for paintbrushes and carpentry tools.</p>
     </section>
 
     <section id="case-index" class="case-index-section" aria-labelledby="case-index-heading">
       <div class="section-heading">
         <span id="case-index-heading" class="heading">Work</span>
       </div>
-
+      <h2 class="work-subheading">Selected case studies</h2>
       <div class="list">
       <article class="row" data-year="2023" data-case="transparency">
         <div class="main">
@@ -2354,6 +2539,7 @@
                 <li>Keep the table visible so users retain context while investigating a score.</li>
                 <li>Allow users to move between table cells and update the panel’s content.</li>
                 <li>Establish a consistent interaction pattern across scores and data points.</li>
+                <li>Redesign data visualisations as reusable, adaptable components that work across different contexts throughout the product.</li>
               </ul>
             </div>
             <div class="related">
@@ -2452,10 +2638,10 @@
             <div class="design-decisions">
               <span class="label">Design decisions</span>
               <ul class="decision-list">
-                <li>Make discovery continuous to reduce reliance on manual supplier submissions.</li>
-                <li>Use company, product and website information to identify potential assets.</li>
                 <li>Balance fast client investigation with straightforward supplier verification. Because suppliers were often inactive or disengaged, make verification quick when they did participate, while allowing clients to analyse findings without waiting for a supplier response.</li>
                 <li>Present assets and security findings in a scannable table that clearly distinguishes discovered assets, assets being scanned in the background and inactive assets. Structure the information so users and user-controlled agents can identify each asset’s status and its associated findings.</li>
+                <li>Make discovery continuous to reduce reliance on manual supplier submissions.</li>
+                <li>Use company, product and website information to identify potential assets.</li>
               </ul>
             </div>
             <div class="related">
@@ -2494,7 +2680,7 @@
             <div class="carousel-previews" role="tablist" aria-label="Security Certifications case study screens">
               <button class="carousel-preview" type="button" role="tab" aria-label="Walkthrough" aria-selected="true" aria-pressed="true" data-media-type="video" data-media-src="assets/security-certifications-build.mov">Walkthrough</button>
               <button class="carousel-preview" type="button" role="tab" aria-label="System design" aria-selected="false" aria-pressed="false" data-media-type="video" data-media-src="assets/Security%20Certs.mov">System design</button>
-              <button class="carousel-preview" type="button" role="tab" aria-label="Overview" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/certifications-overview.svg" data-media-alt="Risk Ledger supplier profile showing discovered security certifications">Overview</button>
+              <button class="carousel-preview" type="button" role="tab" aria-label="Security details" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/certifications-overview.svg" data-media-alt="Risk Ledger supplier profile showing discovered security certifications">Security details</button>
               <button class="carousel-preview" type="button" role="tab" aria-label="Certification detail" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/certifications-detail.svg" data-media-alt="Risk Ledger supplier documents page with certification detail">Certification detail</button>
               <button class="carousel-preview" type="button" role="tab" aria-label="Full connection" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/certifications-full-connection.svg" data-media-alt="Risk Ledger full connection view for discovered certifications">Full connection</button>
             </div>
@@ -2506,16 +2692,23 @@
           </div>
           <div class="details">
             <div><span class="label">Tension</span><p>30% of suppliers never responded to information requests, with client teams lacking the capacity to keep chasing them. This left gaps in the supplier network and the evidence available for assessments.</p></div>
-            <div><span class="label">Why we solved it</span><p>Research found that suppliers were reluctant to engage because they already had the business, did not want to share information twice, or did not want to create another account. Security certifications offered a practical starting point: 75% of suppliers already published them publicly, and 95% of clients required them. Automatically sourcing this evidence could close information gaps without asking suppliers to repeat the work.</p></div>
+            <div><span class="label">Why we solved it</span><p>Research found that suppliers were reluctant to engage because they already had the business, did not want to share information twice, or did not want to create another account. Security certifications offered a practical starting point: for 60% of suppliers, certifications could not be found manually or verified, while 95% of clients required them. Automatically sourcing this evidence could close information gaps without asking suppliers to repeat the work.</p></div>
             <div><span class="label">Outcome</span><p>Achieved 70% accuracy in certification discovery, with 60% of the 120-client base using the capability to find certifications.</p></div>
             <div class="design-decisions">
               <span class="label">Design decisions</span>
               <ul class="decision-list">
-                <li><strong>Build a scalable evidence-discovery system on an existing interaction pattern.</strong> Certifications were one piece of a broader security picture: the system needed to discover and ingest more types of evidence over time. Extend the existing pattern with reusable discovery banners and evidence cards that could support certifications, security policies and future evidence types.</li>
-                <li>Design for a single supplier contribution, avoiding repeated requests across multiple tools.</li>
-                <li>Extend the system to provide security data for both engaged and unengaged suppliers after validation showed the need applied to both.</li>
-                <li>Introduce continuous sourcing and renewal of certifications from public sources.</li>
-                <li>Design rich tooltips to show a supplier’s posture at a glance when data is limited.</li>
+                <li><strong>Use client-triggered discovery to validate demand for certification data.</strong> Let clients initiate a lookup, making their need for this evidence observable through usage.</li>
+                <li><strong>Design layered views of the same evidence.</strong> Use cards, rich tooltips, tables and drawers to support high-level decisions while retaining detailed data for deeper investigation and reuse by user-controlled agents.</li>
+                <li><strong>Build a scalable security profile for future supplier data.</strong> Certifications were one part of a broader security picture. Reusable discovery and evidence patterns would let the profile grow as new supplier data sources were added over time.</li>
+              </ul>
+            </div>
+            <div class="process-tools">
+              <span class="label">Process tools</span>
+              <ul class="decision-list">
+                <li><strong>Pitch:</strong> Understand the problem, user needs and business context.</li>
+                <li><strong>Behaviour document:</strong> Map jobs to be done to behaviours and interactions.</li>
+                <li><strong>LLMs:</strong> Synthesise research and outcomes.</li>
+                <li><strong>FigJam:</strong> Map out ideas and brainstorm.</li>
               </ul>
             </div>
             <div class="related">
@@ -2622,10 +2815,13 @@
 
   <aside id="snapshot-drawer" class="popover shared-drawer" role="dialog" aria-modal="true" aria-labelledby="snapshot-drawer-title">
     <div class="drawer-header">
-      <h2 id="snapshot-drawer-title" class="drawer-title">Project snapshot</h2>
-      <div class="drawer-actions">
-        <button class="notes-toggle" type="button" aria-expanded="false" aria-controls="feedback-note">Notes</button>
-        <button class="close" type="button" aria-label="Close snapshot">×</button>
+      <button class="close drawer-back" type="button" aria-label="Back to home" title="Back to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg></button>
+      <div class="drawer-heading">
+        <span class="drawer-company-icon" aria-hidden="true"></span>
+        <div class="drawer-heading-copy">
+          <h2 id="snapshot-drawer-title" class="drawer-title">Project snapshot</h2>
+          <p class="drawer-subtitle"></p>
+        </div>
       </div>
     </div>
     <form id="feedback-note" class="feedback-note" aria-label="Leave feedback about this case study">
@@ -2656,6 +2852,7 @@
 
     function setMotionPreference(reduce, { persist = false } = {}) {
       document.documentElement.dataset.motion = reduce ? 'reduce' : 'full';
+      document.querySelector('.case-discovery iframe')?.contentWindow?.postMessage({ type: 'portfolio-motion', reduce }, '*');
       if (motionSetting) {
         motionSetting.dataset.state = reduce ? 'reduced' : 'full';
         const label = motionSetting.querySelector('.settings-option-label');
@@ -3176,6 +3373,24 @@
     const drawer = document.querySelector('.shared-drawer');
     const drawerContent = drawer.querySelector('.drawer-content');
     const drawerTitle = drawer.querySelector('.drawer-title');
+    const drawerSubtitle = drawer.querySelector('.drawer-subtitle');
+    function alignDrawerWithHomepage() {
+      const homepage = document.querySelector('.site-content');
+      const content = homepage.querySelector('main.work');
+      // Subtract the shared transform to get the content's resting left edge.
+      const contentLeft = content.getBoundingClientRect().left - homepage.getBoundingClientRect().left;
+      document.documentElement.style.setProperty('--drawer-shift', `${drawer.offsetLeft - contentLeft}px`);
+    }
+    alignDrawerWithHomepage();
+    window.addEventListener('resize', alignDrawerWithHomepage);
+    window.addEventListener('message', event => {
+      const preview = drawerContent.querySelector('.case-discovery iframe');
+      if (!preview || event.source !== preview.contentWindow) return;
+      if (event.data?.type === 'certification-preview-size' && Number.isFinite(event.data.height)) {
+        preview.style.height = `${Math.min(1800, Math.max(200, event.data.height))}px`;
+      }
+      if (event.data?.type === 'certification-preview-escape') drawer.querySelector('.close').click();
+    });
     const notesToggle = drawer.querySelector('.notes-toggle');
     const feedbackNote = drawer.querySelector('.feedback-note');
     const feedbackText = drawer.querySelector('#feedback-note-text');
@@ -3246,25 +3461,26 @@
       if (media) return `screen: ${media.querySelector('img')?.alt || 'current screen'}`;
       const decision = target.closest('.decision-list li');
       if (decision) return `design decision: ${decision.textContent.trim()}`;
-      const detail = target.closest('.details > div');
-      if (detail) return `text: ${detail.querySelector('.label')?.textContent.trim() || target.textContent.trim()}`;
+      const detail = target.closest('.details > div, .case-story > section');
+      if (detail) return `text: ${detail.querySelector('.label, h3, h4')?.textContent.trim() || target.textContent.trim()}`;
       return '';
     }
 
     function setNotesOpen(isOpen) {
-      notesToggle.setAttribute('aria-expanded', String(isOpen));
+      notesToggle?.setAttribute('aria-expanded', String(isOpen));
       feedbackNote.classList.toggle('is-open', isOpen);
       if (!isOpen) setNoteTargetSelection(false);
       if (isOpen) window.requestAnimationFrame(() => feedbackText.focus());
     }
 
     function updateNotesAvailability() {
+      if (!notesToggle) return;
       const noteUsed = window.sessionStorage.getItem(feedbackSessionKey) === 'true';
       notesToggle.hidden = noteUsed;
       if (noteUsed) setNotesOpen(false);
     }
 
-    notesToggle.addEventListener('click', () => {
+    notesToggle?.addEventListener('click', () => {
       setNotesOpen(notesToggle.getAttribute('aria-expanded') !== 'true');
     });
 
@@ -3274,7 +3490,7 @@
 
     document.addEventListener('pointerdown', (event) => {
       if (!feedbackNote.classList.contains('is-open')) return;
-      if (feedbackNote.contains(event.target) || notesToggle.contains(event.target)) return;
+      if (feedbackNote.contains(event.target) || notesToggle?.contains(event.target)) return;
       if (isSelectingNoteTarget && event.target.closest('.media, .carousel-preview, .details p, .decision-list li')) return;
       setNotesOpen(false);
     });
@@ -3420,12 +3636,268 @@
       }, 640);
     }
 
+    // Keep visual examples directly paired with the decision they support.
+    const certificationExamples = [
+      { title: 'Trigger', decision: 1, summary: 'Client-triggered discovery makes demand for certification data visible through usage.', slots: [
+        { label: 'Discovery walkthrough', type: 'html', src: 'assets/security-certifications-full-flow.html' }
+      ] },
+      { title: 'Layered views', decision: 2, summary: 'The same evidence, presented at different levels of detail.', slots: [
+        { label: 'Card and tooltip', type: 'image', src: 'assets/certifications-layered-card-tooltip.png', alt: 'Certification card with its detailed tooltip' },
+        { label: 'Detail drawer', type: 'image', src: 'assets/certifications-layered-drawer.png', alt: 'Certification detail drawer showing evidence fields' },
+        { label: 'Certification table', type: 'image', src: 'assets/certifications-layered-table.png', alt: 'Certification table showing records and validity' }
+      ] },
+      { title: 'Scalable patterns', decision: 3, summary: 'Build a security profile that can grow with future supplier data ingestion.', slots: [
+        { label: 'Scalable supplier security profile', type: 'image', src: 'assets/certifications-scalable-security-profile.png', alt: 'Supplier security profile showing an overview, security data, risks, and related information' }
+      ] },
+      { title: 'Supplier types', summary: 'Support both engaged and unengaged suppliers.', slots: [
+        { label: 'Full connection', type: 'image', src: 'assets/certifications-full-connection.svg', alt: 'Risk Ledger full connection view for discovered certifications' }
+      ] }
+    ];
+
+    window.addEventListener('message', event => {
+      if (event.data?.type !== 'portfolio-prototype-height' || !event.source) return;
+      const iframe = [...document.querySelectorAll('.decision-example-media--prototype iframe')]
+        .find(candidate => candidate.contentWindow === event.source);
+      if (iframe && Number.isFinite(event.data.height)) {
+        iframe.style.height = `${Math.max(240, Math.min(event.data.height, 2400))}px`;
+      }
+    });
+
+    function appendCertificationExamples(story, chapter, decisionItems) {
+      const rationale = [
+        'To make client demand for certification data visible through usage, we let clients initiate a certification lookup from a clear discovery trigger.',
+        'The same evidence needed to support quick decisions and deeper investigation. We presented it through cards, rich tooltips, tables and drawers, and made it accessible from multiple areas of the platform to improve discoverability and usability.',
+        'Certifications were one part of a broader security picture. We built on scalable discovery and evidence patterns so a supplier security profile could grow as new data sources were ingested over time.'
+      ];
+      certificationExamples.forEach(example => {
+        const section = document.createElement('section');
+        section.className = 'decision-example';
+        if (example.title === 'Supplier types') section.classList.add('decision-example--supplier-types');
+        const heading = document.createElement('h4');
+        heading.textContent = example.title;
+        const content = document.createElement('div');
+        content.className = 'decision-example-content';
+        const summary = document.createElement('p');
+        summary.textContent = example.summary;
+        if (example.decision) {
+          section.id = `certification-decision-${example.decision}`;
+          const title = document.createElement('h5');
+          title.className = 'decision-example-title';
+          title.textContent = decisionItems[example.decision - 1].querySelector('strong').textContent;
+          const explanation = document.createElement('p');
+          explanation.className = 'decision-rationale';
+          explanation.textContent = rationale[example.decision - 1];
+          content.append(title, explanation);
+        } else if (example.title === 'Supplier types') {
+          heading.classList.add('decision-example-title');
+          content.append(heading, summary);
+        } else {
+          content.append(summary);
+        }
+        const grid = document.createElement('div');
+        grid.className = 'decision-example-grid';
+        if (example.title === 'Layered views') grid.classList.add('decision-example-grid--layered');
+        grid.style.setProperty('--example-columns', example.slots.length);
+        example.slots.forEach(slot => {
+          const figure = document.createElement('figure');
+          if (slot.src) {
+            const frame = document.createElement('div');
+            frame.className = 'decision-example-media';
+            let media;
+            if (slot.type === 'html') {
+              frame.classList.add('decision-example-media--prototype');
+              media = document.createElement('iframe');
+              media.src = slot.src;
+              media.title = slot.label;
+              media.loading = 'lazy';
+              media.setAttribute('sandbox', 'allow-scripts');
+            } else {
+              media = document.createElement(slot.type === 'video' ? 'video' : 'img');
+              media.src = slot.src;
+            }
+            if (slot.type === 'video') {
+              media.controls = true;
+              media.muted = true;
+              media.playsInline = true;
+              media.preload = 'metadata';
+              media.setAttribute('aria-label', slot.label);
+            } else if (slot.type === 'image') {
+              media.alt = slot.alt || slot.label;
+              media.loading = 'lazy';
+            }
+            frame.append(media);
+            if (slot.type === 'html') {
+              figure.append(frame);
+            } else {
+              const caption = document.createElement('figcaption');
+              caption.textContent = slot.label;
+              figure.append(frame, caption);
+            }
+          } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'decision-example-placeholder';
+            const label = document.createElement('strong');
+            label.textContent = slot.label;
+            const hint = document.createElement('span');
+            hint.textContent = 'Image to be added';
+            placeholder.append(label, hint);
+            figure.append(placeholder);
+          }
+          grid.append(figure);
+        });
+        content.append(grid);
+        if (!example.decision && example.title !== 'Supplier types') section.append(heading);
+        section.append(content);
+        (example.decision ? chapter : story).append(section);
+      });
+    }
+
+    // Compose each product case using the shared media-led case layout.
+    // Moving existing gallery nodes preserves their media controls.
+    function composeCaseStory(row) {
+      const details = drawerContent.querySelector('.details');
+      const gallery = drawerContent.querySelector('.media-carousel');
+      if (!details || !gallery) return;
+      const framing = {
+        transparency: ['Make the evidence behind a score accessible.', 'The screens show how the panel keeps historical data and supporting evidence alongside the table.'],
+        'ai-insights': ['Turn complex ESG data into traceable insight.', 'Explore the progression from portfolio-level insight to supporting data and shareable reports.'],
+        'domain-assets': ['Investigate risk without waiting for suppliers.', 'The walkthrough and asset list show how discovery and supplier verification work together.'],
+        certifications: ['Let clients lead certification discovery.', 'These screens show the discovery flow and the reusable evidence pattern behind it.'],
+        'painter-carpentry': ['Make an awkward space useful.', 'The photos document the joinery and painting work, from preparation to finished details.']
+      }[getSnapshotSlug(row)];
+      if (!framing) return;
+      const blocks = [...details.children];
+      const findBlock = (label) => blocks.find(block => block.querySelector('.label')?.textContent.trim() === label);
+      const story = document.createElement('article');
+      story.className = 'details case-story';
+      const intro = document.createElement('section');
+      intro.className = 'case-introduction';
+      const headline = document.createElement('h3');
+      headline.textContent = framing[0];
+      const summary = document.createElement('p');
+      summary.textContent = row.querySelector('.copy > p, .project-copy > p')?.textContent.trim() || '';
+      if (getSnapshotSlug(row) === 'certifications') {
+        const hero = document.createElement('figure');
+        hero.className = 'case-hero';
+        const screen = document.createElement('div');
+        screen.className = 'case-hero-screen';
+        const video = document.createElement('video');
+        video.src = 'assets/security-certifications-build.mov';
+        video.autoplay = true;
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.setAttribute('aria-label', 'Security certifications discovery and details walkthrough');
+        screen.append(video);
+        hero.append(screen);
+        intro.append(hero);
+      }
+      if (getSnapshotSlug(row) !== 'certifications') {
+        const caption = document.createElement('p');
+        caption.className = 'case-visual-caption';
+        caption.textContent = framing[1];
+        intro.append(gallery, caption);
+        intro.append(headline);
+        if (summary.textContent) intro.append(summary);
+      }
+      story.append(intro);
+      if (getSnapshotSlug(row) === 'certifications') {
+        const introTitle = document.createElement('h3');
+        introTitle.className = 'case-chapter-title';
+        introTitle.textContent = 'Intro';
+        story.append(introTitle);
+        const companyIntro = document.createElement('section');
+        companyIntro.className = 'case-company-intro';
+        const companyTitle = document.createElement('h4');
+        companyTitle.textContent = 'What is Risk Ledger';
+        const copy = document.createElement('p');
+        const companyLink = document.createElement('a');
+        companyLink.href = 'https://www.riskledger.com/?googsrc=ai-uk';
+        companyLink.textContent = 'Risk Ledger';
+        companyLink.target = '_blank';
+        companyLink.rel = 'noreferrer';
+        copy.append(companyLink, ' provides a collaborative third-party risk management (TPRM) and supply chain cybersecurity platform that helps organisations assess, monitor, and reduce cyber risks across their supplier ecosystem.');
+        companyIntro.append(companyTitle, copy);
+        story.append(companyIntro);
+        const supplierIntro = document.createElement('section');
+        const supplierTitle = document.createElement('h4');
+        supplierTitle.textContent = 'Supplier data';
+        const supplierCopy = document.createElement('p');
+        supplierCopy.textContent = 'As part of the Supplier Data team, we needed to find ways to bring in more security data from suppliers, whether they were engaged, connected or dormant in our clients’ networks.';
+        supplierIntro.append(supplierTitle, supplierCopy);
+        story.append(supplierIntro);
+      }
+      const addSection = (block, title, className = '') => {
+        if (!block || !block.children.length) return;
+        const section = document.createElement('section');
+        section.className = className;
+        const heading = document.createElement('h4');
+        heading.textContent = title;
+        block.querySelector('.label')?.remove();
+        section.append(heading);
+        if (className === 'case-outcome') {
+          const callout = document.createElement('div');
+          callout.className = 'outcome-callout';
+          callout.append(...block.childNodes);
+          section.append(callout);
+        } else {
+          section.append(...block.childNodes);
+        }
+        story.append(section);
+      };
+      if (getSnapshotSlug(row) === 'certifications') {
+        const chapterTitle = document.createElement('h3');
+        chapterTitle.className = 'case-chapter-title';
+        chapterTitle.textContent = 'Discovery and validation';
+        story.append(chapterTitle);
+      }
+      addSection(findBlock('Tension'), 'The problem');
+      addSection(findBlock('Why we solved it'), 'Why it mattered');
+      addSection(findBlock('Outcome'), 'Impact', 'case-outcome');
+      addSection(findBlock('Design decisions'), 'The design decisions', 'design-decisions');
+      if (getSnapshotSlug(row) === 'certifications') {
+        const decisions = story.querySelector('.design-decisions');
+        const decisionItems = [...decisions.querySelectorAll('li')];
+        decisions.classList.add('design-decisions--chapter');
+        const decisionTitle = document.createElement('h3');
+        decisionTitle.textContent = 'Design decisions';
+        const decisionIntro = document.createElement('p');
+        decisionIntro.textContent = 'The success of this product depended on contributions across the team. These three design decisions explain the direction we took, why we chose it and how it shaped the experience.';
+        decisions.replaceChildren(decisionTitle, decisionIntro);
+        gallery.remove();
+        appendCertificationExamples(story, decisions, decisionItems);
+      }
+      addSection(findBlock('Process tools'), 'Behind the work', 'case-support process-tools');
+      addSection(findBlock('Releases'), 'Release & further reading', 'case-support related');
+      // Preserve any additional project-specific sections rather than discard them.
+      blocks.filter(block => block.children.length && !block.classList.contains('project-year')).forEach(block => {
+        addSection(block, block.querySelector('.label')?.textContent.trim() || 'Further context', 'case-support');
+      });
+      details.replaceWith(story);
+    }
+
     function replaceDrawerContent(row, animate) {
       const source = row.querySelector('.snapshot-template');
       const render = () => {
+        const hasProjectPanel = Boolean(row.dataset.case);
+        drawer.classList.toggle('has-project-panel', hasProjectPanel);
+        drawer.setAttribute('aria-labelledby', 'snapshot-drawer-title');
         drawerContent.innerHTML = source.innerHTML;
         drawerContent.querySelector('.close')?.remove();
-        drawerTitle.textContent = row.querySelector('h3').textContent;
+        const companyContext = row.querySelector('.story-company-name')?.textContent.trim() || 'Independent project';
+        const [companyName, year] = companyContext.split('·').map(part => part.trim());
+        drawerTitle.textContent = companyName;
+        drawerSubtitle.textContent = row.querySelector('h3').textContent + (year ? ` · ${year}` : '');
+        if (getSnapshotSlug(row) === 'certifications') drawerSubtitle.textContent = 'Key security data for unengaged suppliers.';
+        const companyIcon = drawer.querySelector('.drawer-company-icon');
+        companyIcon.replaceChildren();
+        companyIcon.classList.toggle('drawer-company-icon--clarity', row.querySelector('.company-logo')?.classList.contains('company-logo--clarity'));
+        const sourceIcon = row.querySelector('.company-logo .risk-ledger-mark--light, .company-logo img');
+        if (sourceIcon) companyIcon.append(sourceIcon.cloneNode(true));
+        drawer.setAttribute('aria-describedby', 'snapshot-drawer-subtitle');
+        drawerSubtitle.id = 'snapshot-drawer-subtitle';
+        composeCaseStory(row);
         setNoteAttachment(row.dataset.project ? 'this project' : 'this case study');
         setNoteTargetSelection(false);
         window.requestAnimationFrame(() => {
@@ -3444,6 +3916,7 @@
     }
 
     function openSnapshot(row) {
+      alignDrawerWithHomepage();
       const isSwitching = Boolean(activeRow);
       closeAll(false);
       replaceDrawerContent(row, isSwitching && !shouldReduceMotion());
@@ -3505,11 +3978,21 @@
       closeSnapshotWithUrl();
     });
 
+    // Only a click that starts and finishes outside the page dismisses it.
+    let pointerStartedOutside = false;
+    document.addEventListener('pointerdown', event => {
+      pointerStartedOutside = Boolean(activeRow) && !drawer.contains(event.target);
+    });
+    document.addEventListener('click', event => {
+      if (pointerStartedOutside && activeRow && !drawer.contains(event.target)) closeSnapshotWithUrl();
+      pointerStartedOutside = false;
+    });
+
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       if (feedbackNote.classList.contains('is-open')) {
         setNotesOpen(false);
-        notesToggle.focus();
+        drawer.querySelector('.drawer-back').focus();
         return;
       }
       closeSnapshotWithUrl();
