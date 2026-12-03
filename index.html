@@ -1451,26 +1451,42 @@
     .drawer-subtitle:empty { display: none; }
 
     /* Keep the project panel full-height while only the story scrolls. */
-    .shared-drawer.has-project-panel { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 32px; padding: 32px; overflow: hidden; border-radius: 6px; background: linear-gradient(135deg, color-mix(in srgb, var(--card) 92%, #a8d9ee 8%), color-mix(in srgb, var(--card) 96%, #d8c7f0 4%)); backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); }
+    .shared-drawer.has-project-panel { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; padding: 16px; overflow: hidden; border-radius: 6px; background: linear-gradient(135deg, color-mix(in srgb, var(--card) 92%, #a8d9ee 8%), color-mix(in srgb, var(--card) 96%, #d8c7f0 4%)); backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); }
     .has-project-panel .drawer-header { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 24px; min-height: 0; padding: 0 24px 24px; border-bottom: 0; border-right: 1px solid var(--line); }
     .has-project-panel .drawer-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
     .has-project-panel .drawer-heading-copy { gap: 10px; }
     .has-project-panel .drawer-title { font-size: 16px; }
     .has-project-panel .drawer-subtitle { margin: 0; line-height: 1.5; }
-    .has-project-panel .drawer-content { min-height: 0; min-width: 0; padding: 0 32px 32px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .has-project-panel .drawer-content { min-height: 0; min-width: 0; padding: 0 16px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .has-project-panel .drawer-content::-webkit-scrollbar { display: none; }
     .has-project-panel .details.case-story { padding-top: 0; }
-    body[data-theme="dark"] .has-project-panel .details.case-story { --ink: #111827; --muted: #536579; --line: #dce4eb; --card: #fff; color: #111827; background: #fff; border-radius: 4px; }
+    body[data-theme="dark"] .has-project-panel .drawer-content { background: #1b2533; }
+    body[data-theme="dark"] .has-project-panel .details.case-story { --ink: #edf2f7; --muted: #aebdcd; --line: #3b4a5e; --card: #1b2533; color: #edf2f7; background: #1b2533; border-radius: 4px; min-height: 100%; }
+    body[data-theme="dark"] .has-project-panel .details.case-story,
+    body[data-theme="dark"] .has-project-panel .details.case-story > section,
+    body[data-theme="dark"] .has-project-panel .details.case-story > h3,
+    body[data-theme="dark"] .has-project-panel .details.case-story > p,
+    body[data-theme="dark"] .has-project-panel .details.case-story .case-introduction,
+    body[data-theme="dark"] .has-project-panel .details.case-story .case-support { color: #edf2f7; background-color: transparent; }
+    body[data-theme="dark"] .has-project-panel .details.case-story .case-discovery { border-color: #3b4a5e; background: #111827; }
+    body[data-theme="dark"] .has-project-panel .details.case-story .case-discovery > iframe { background: #111827; color-scheme: dark; }
+    body[data-theme="dark"] .has-project-panel .details.case-story .case-hero { border-color: #3b4a5e; background: #111827; }
     .has-project-panel .case-story .case-introduction { padding-top: 0; }
-    .has-project-panel .case-story .case-hero { padding: 0 24px 24px; }
+    .has-project-panel .case-story .case-hero { padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .has-project-panel .case-story .case-hero-screen { border: 1px solid var(--line); box-sizing: border-box; }
     @media (max-width: 767px) {
-      .shared-drawer.has-project-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 20px; padding: 20px; }
-      .has-project-panel .drawer-content { padding: 0 20px 20px; }
+      .shared-drawer.has-project-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; padding: 16px; }
+      .has-project-panel .drawer-content { padding: 0 16px 16px; }
       .has-project-panel .drawer-header { flex-direction: row; gap: 16px; padding: 0 12px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
       .has-project-panel .drawer-heading { flex-direction: row; gap: 12px; }
       .has-project-panel .drawer-heading-copy { gap: 4px; }
       .has-project-panel .drawer-title { font-size: 14px; }
       .has-project-panel .drawer-subtitle { font-size: 13px; }
+    }
+    @media (max-width: 600px) {
+      .shared-drawer.has-project-panel { gap: 12px; padding: 12px; }
+      .has-project-panel .drawer-header { padding: 0 4px 12px; }
+      .has-project-panel .drawer-content { padding: 16px 4px 12px; }
     }
 
     .drawer-header .close {
@@ -1816,6 +1832,7 @@
     .case-story > section > h4 { grid-column: 1; grid-row: 1; }
     .case-story .case-introduction { padding: 12px 0 24px; border-bottom: 1px solid var(--line); }
     .case-story .case-introduction > * { grid-column: 1 / -1; }
+    .case-story .case-introduction > .case-chapter-title { margin: 8px 0 0; font-size: 18px; line-height: 1.4; letter-spacing: -.015em; }
     .case-story .case-visual-caption { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .case-story .case-discovery { padding: 20px; border: 1px solid var(--line); border-radius: var(--selected-control-radius); background: #fff; overflow: hidden; }
     .case-story .case-discovery > iframe { grid-column: 1 / -1; display: block; width: 100%; height: 240px; border: 0; border-radius: var(--selected-control-radius); background: #fff; }
@@ -1831,7 +1848,7 @@
     .case-story .case-visuals > .media-carousel { grid-column: 1 / -1; }
     .case-story .decision-example { padding-top: 28px; border-top: 1px solid var(--line); }
     .case-story .decision-example#certification-decision-1 { padding-top: 0; border-top: 0; }
-    .decision-example-content { display: grid; gap: 10px; }
+    .decision-example-content { display: grid; gap: 12px; }
     .case-story > .design-decisions--chapter { display: block; padding-top: 28px; border-top: 1px solid var(--line); }
     .design-decisions--chapter > h3 { font-size: 18px; margin-bottom: 12px; }
     .design-decisions--chapter > p { margin: 0 0 12px; padding-bottom: 24px; }
@@ -1868,7 +1885,7 @@
       .case-story .decision-example > .decision-example-content { grid-column: 1 / -1; }
       .decision-example-grid { grid-template-columns: 1fr; }
       .decision-example-grid--layered figure:last-child { grid-column: auto; width: auto; }
-      .decision-example-media--prototype iframe { height: 280px; }
+      .decision-example-media--prototype iframe { height: 220px; }
     }
     .case-story .case-support { padding-top: 24px; border-top: 1px solid var(--line); }
     .case-story .case-support .decision-list li { font-size: 14px; }
@@ -2575,19 +2592,12 @@
         <aside id="snapshot-ai-insights" class="popover snapshot-template" role="dialog" aria-label="Project snapshot">
           <button class="close" type="button" aria-label="Close snapshot">×</button>
           <div class="media-carousel ui-gallery">
-            <div class="carousel-previews" role="tablist" aria-label="AI Insights case study screens">
-              <button class="carousel-preview" type="button" role="tab" aria-label="Walkthrough" aria-selected="true" aria-pressed="true" data-media-type="video" data-media-src="assets/AI%20Insight%20-%20Product%20Video.%20July%202024-%20v7.mp4">Walkthrough</button>
-              <button class="carousel-preview" type="button" role="tab" aria-label="Full view" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/ai-insights-full-view.png" data-media-alt="Clarity AI Insights full view across portfolio and company reporting">Full view</button>
-              <button class="carousel-preview" type="button" role="tab" aria-label="Platform design" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/clarity-insights-platform.png" data-media-alt="Clarity AI Insights platform design showing transparent AI responses">Platform design</button>
-              <button class="carousel-preview" type="button" role="tab" aria-label="Insights panel" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-src="assets/ai-insights-screen.svg" data-media-alt="Clarity AI AI Insights interface">Insights panel</button>
-              <button class="carousel-preview" type="button" role="tab" aria-label="Reports" aria-selected="false" aria-pressed="false" data-media-type="image" data-media-scrollable="true" data-media-src="assets/industry-performance.svg" data-media-alt="Clarity AI industry performance report">Reports</button>
-            </div>
             <div class="ui-gallery-frame">
-              <div class="media" role="tabpanel"><video controls muted playsinline src="assets/AI%20Insight%20-%20Product%20Video.%20July%202024-%20v7.mp4"></video></div>
+              <div class="media" role="tabpanel"><video autoplay loop controls muted playsinline preload="metadata" aria-label="Clarity AI Insights product walkthrough" src="assets/AI%20Insight%20-%20Product%20Video.%20July%202024-%20v7.mp4"></video></div>
             </div>
           </div>
           <div class="details">
-            <div><span class="label">Tension</span><p>Portfolio and asset managers make investment decisions across multiple tools. They needed Clarity AI’s ESG data to assess portfolio risk, without losing the underlying evidence and detail that gives those decisions context.</p></div>
+            <div><span class="label">Tension</span><p>As we added detail to each data point and score in the Transparency panel, a new problem surfaced. In customer interviews, people valued the depth of data available for each company, but told us it still took time to reuse. They needed to carry those insights into investment decisions without losing the supporting evidence or context.</p></div>
             <div><span class="label">Why we solved it</span><p>ESG Risk was Clarity AI’s most-used product, critical to 60% of the client base and the source of the largest share of product feedback. It was the right place to test a way to surface decision-ready insight without disconnecting users from the data.</p></div>
             <div><span class="label">Outcome</span><p>Adoption of portfolio-level ESG risk analysis rose from 10% to 12% following the rollout of AI Insights—a 2 percentage-point increase.</p></div>
             <div class="design-decisions">
@@ -2600,7 +2610,26 @@
                 <li>Extend insights into configurable, shareable reports so investors can carry their analysis into the other tools they use.</li>
               </ul>
             </div>
-            <div class="related" data-related-slot="ai-insights"></div>
+            <div class="process-tools">
+              <span class="label">Process tools</span>
+              <ul class="decision-list">
+                <li><strong>PRD:</strong> Define and research in a single document for discovery and validation.</li>
+                <li><strong>Notion:</strong> Synthesise and document customer research and analytics.</li>
+                <li><strong>Behaviour documentation:</strong> Introduce behaviour sections in PRDs to raise awareness of and emphasise product design deliverables.</li>
+                <li><strong>Engineering handover:</strong> Write product specs in Figma.</li>
+              </ul>
+            </div>
+            <div class="related">
+              <span class="label">Releases</span>
+              <a class="related-card" href="https://clarity.ai/research-and-insights/product-updates/2024-in-review-driving-action-with-smarter-solutions-for-sustainability-analysis-and-compliance/" target="_blank" rel="noreferrer" title="2024 in Review: Driving Action with Smarter Solutions for Sustainability Analysis and Compliance">
+                <img src="https://clarity.ai/wp-content/uploads/2024/09/clarity-blog-image.jpg" alt="">
+                <span class="release-copy">
+                  <span class="release-source">Clarity AI · Product update</span>
+                  <span class="release-title">2024 in Review: Smarter Sustainability Analysis</span>
+                  <span class="release-description">AI-driven insights for faster portfolio analysis and decisions.</span>
+                </span>
+              </a>
+            </div>
             <div class="project-year"><span class="label">Year</span><p>2024</p></div>
           </div>
         </aside>
@@ -3659,7 +3688,8 @@
       const iframe = [...document.querySelectorAll('.decision-example-media--prototype iframe')]
         .find(candidate => candidate.contentWindow === event.source);
       if (iframe && Number.isFinite(event.data.height)) {
-        iframe.style.height = `${Math.max(240, Math.min(event.data.height, 2400))}px`;
+        const minHeight = window.matchMedia('(max-width: 600px)').matches ? 180 : 240;
+        iframe.style.height = `${Math.max(minHeight, Math.min(event.data.height, 2400))}px`;
       }
     });
 
@@ -3752,6 +3782,70 @@
       });
     }
 
+    function appendAiInsightDecisions(chapter) {
+      const decisions = [
+        {
+          title: 'Start with immediate company insights, then build toward a broader AI roadmap.',
+          rationale: 'To solve the reuse problem, we envisioned a suite of AI-powered solutions rather than isolated, ad hoc answers. We focused the first iteration on a small but useful step: immediate company insights, with an overall portfolio view. Starting with preset, broadly useful insights gave us a foundation for a roadmap toward more clarity and depth.',
+          media: [{ label: 'Strategy', src: 'assets/ai-insights-full-view.png', alt: 'Strategy for Clarity AI Insights, connecting portfolio analysis with company-level reporting.' }]
+        },
+        {
+          title: 'Make every insight traceable to its source data.',
+          rationale: 'In collaboration with our Head of Design, we iterated the AI Insights modal and panel to surface immediate data returns without requiring a search. We kept every insight connected to its underlying data so people could check accuracy and context, and constrained generated output to scores and their drivers after testing showed open-ended responses could introduce unsupported information.',
+          media: [
+            { label: 'Platform design', src: 'assets/clarity-insights-platform.png', alt: 'Clarity AI Insights modal and panel in the platform design.' },
+            { label: 'AI Assistant panel', src: 'assets/clarity-ai-insights-assistant.png', alt: 'Clarity AI ESG Risk portfolio with the AI Assistant panel open.' }
+          ]
+        },
+        {
+          title: 'Extend insights into configurable, shareable reports.',
+          rationale: 'We carried the same analysis into report designs so investors could share portfolio and company insights and continue their work in the tools they already use.',
+          media: [{ label: 'Reports', src: 'assets/industry-performance.svg', alt: 'Clarity AI industry performance report design.' }]
+        }
+      ];
+      chapter.classList.add('design-decisions--chapter');
+      const title = document.createElement('h3');
+      title.textContent = 'Design decisions';
+      const intro = document.createElement('p');
+      intro.textContent = 'We shaped the AI experience through focused iterations, pairing each decision with the design work it informed.';
+      chapter.replaceChildren(title, intro);
+      decisions.forEach((decision, index) => {
+        const section = document.createElement('section');
+        section.className = 'decision-example';
+        section.id = `ai-insight-decision-${index + 1}`;
+        const content = document.createElement('div');
+        content.className = 'decision-example-content';
+        const heading = document.createElement('h5');
+        heading.className = 'decision-example-title';
+        heading.textContent = decision.title;
+        const rationale = document.createElement('p');
+        rationale.className = 'decision-rationale';
+        rationale.textContent = decision.rationale;
+        const grid = document.createElement('div');
+        grid.className = 'decision-example-grid';
+        grid.style.setProperty('--example-columns', '1');
+        grid.style.gap = '16px';
+        decision.media.forEach(item => {
+          const figure = document.createElement('figure');
+          const mediaFrame = document.createElement('div');
+          mediaFrame.className = 'decision-example-media';
+          const image = document.createElement('img');
+          image.src = item.src;
+          image.alt = item.alt;
+          image.loading = 'lazy';
+          mediaFrame.append(image);
+          const caption = document.createElement('figcaption');
+          caption.textContent = item.label;
+          figure.append(mediaFrame, caption);
+          grid.append(figure);
+        });
+        content.append(heading, rationale);
+        if (decision.media.length) content.append(grid);
+        section.append(content);
+        chapter.append(section);
+      });
+    }
+
     // Compose each product case using the shared media-led case layout.
     // Moving existing gallery nodes preserves their media controls.
     function composeCaseStory(row) {
@@ -3798,8 +3892,19 @@
         caption.className = 'case-visual-caption';
         caption.textContent = framing[1];
         intro.append(gallery, caption);
-        intro.append(headline);
-        if (summary.textContent) intro.append(summary);
+        if (getSnapshotSlug(row) === 'ai-insights') {
+          const introTitle = document.createElement('h3');
+          introTitle.className = 'case-chapter-title';
+          introTitle.textContent = 'Intro';
+          intro.append(introTitle);
+          const companyDescription = document.createElement('p');
+          companyDescription.textContent = 'Clarity AI provides sustainability data and analysis that helps investors assess companies and portfolios against ESG and impact criteria.';
+          intro.append(companyDescription);
+          if (summary.textContent) intro.append(summary);
+        } else {
+          intro.append(headline);
+          if (summary.textContent) intro.append(summary);
+        }
       }
       story.append(intro);
       if (getSnapshotSlug(row) === 'certifications') {
@@ -3846,7 +3951,7 @@
         }
         story.append(section);
       };
-      if (getSnapshotSlug(row) === 'certifications') {
+      if (['certifications', 'ai-insights'].includes(getSnapshotSlug(row))) {
         const chapterTitle = document.createElement('h3');
         chapterTitle.className = 'case-chapter-title';
         chapterTitle.textContent = 'Discovery and validation';
@@ -3856,6 +3961,10 @@
       addSection(findBlock('Why we solved it'), 'Why it mattered');
       addSection(findBlock('Outcome'), 'Impact', 'case-outcome');
       addSection(findBlock('Design decisions'), 'The design decisions', 'design-decisions');
+      if (getSnapshotSlug(row) === 'ai-insights') {
+        const decisions = story.querySelector('.design-decisions');
+        if (decisions) appendAiInsightDecisions(decisions);
+      }
       if (getSnapshotSlug(row) === 'certifications') {
         const decisions = story.querySelector('.design-decisions');
         const decisionItems = [...decisions.querySelectorAll('li')];
