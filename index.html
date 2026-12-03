@@ -1844,8 +1844,8 @@
     .case-story .decision-list { gap: 12px; }
     .case-story .decision-list li { font-size: 14px; line-height: 1.65; }
     .case-story .case-visuals { padding-top: 24px; border-top: 1px solid var(--line); }
-    .case-story .case-challenges { display: block; padding-top: 24px; border-top: 1px solid var(--line); }
-    .case-story .case-challenges > h3 { margin: 0 0 12px; font-size: 18px; }
+    .case-story .case-challenges { display: block; padding: 4px 0 20px; }
+    .case-story .case-challenges > h4 { margin: 0 0 8px; color: var(--muted); font-size: 15px; font-weight: 600; line-height: 1.45; }
     .case-story .case-challenges > ul { display: grid; gap: 10px; margin: 0; padding-left: 20px; color: var(--ink); }
     .case-story .case-challenges > ul li { padding-left: 2px; font-size: 14px; line-height: 1.65; }
     .case-story .case-visuals > p { margin-bottom: 6px; }
@@ -3948,10 +3948,11 @@
           'Meeting the requirement is essential, but regulation will ask for more than a tick-box check.'
         ]
       }[getSnapshotSlug(row)];
+      let challengesSection = null;
       if (unravelledProblems) {
-        const challenges = document.createElement('section');
-        challenges.className = 'case-challenges';
-        const challengesTitle = document.createElement('h3');
+        challengesSection = document.createElement('section');
+        challengesSection.className = 'case-challenges';
+        const challengesTitle = document.createElement('h4');
         challengesTitle.textContent = 'What problems we unravelled';
         const challengesList = document.createElement('ul');
         unravelledProblems.forEach(problem => {
@@ -3959,8 +3960,7 @@
           item.textContent = problem;
           challengesList.append(item);
         });
-        challenges.append(challengesTitle, challengesList);
-        story.append(challenges);
+        challengesSection.append(challengesTitle, challengesList);
       }
       const addSection = (block, title, className = '') => {
         if (!block || !block.children.length) return;
@@ -3985,6 +3985,7 @@
         chapterTitle.className = 'case-chapter-title';
         chapterTitle.textContent = 'Discovery and validation';
         story.append(chapterTitle);
+        if (challengesSection) story.append(challengesSection);
       }
       addSection(findBlock('Tension'), 'The problem');
       addSection(findBlock('Why we solved it'), 'Why it mattered');
