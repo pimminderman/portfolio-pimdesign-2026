@@ -1457,7 +1457,7 @@
     .has-project-panel .drawer-heading-copy { gap: 10px; }
     .has-project-panel .drawer-title { font-size: 16px; }
     .has-project-panel .drawer-subtitle { margin: 0; line-height: 1.5; }
-    .has-project-panel .drawer-content { min-height: 0; min-width: 0; padding: 0 16px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+    .has-project-panel .drawer-content { min-height: 0; min-width: 0; padding: 20px 16px 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .has-project-panel .drawer-content::-webkit-scrollbar { display: none; }
     .has-project-panel .details.case-story { padding-top: 0; }
     body[data-theme="dark"] .has-project-panel .drawer-content { background: #1b2533; }
@@ -1476,7 +1476,7 @@
     .has-project-panel .case-story .case-hero-screen { border: 1px solid var(--line); box-sizing: border-box; }
     @media (max-width: 767px) {
       .shared-drawer.has-project-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; padding: 16px; }
-      .has-project-panel .drawer-content { padding: 0 16px 16px; }
+      .has-project-panel .drawer-content { padding: 20px 16px 16px; }
       .has-project-panel .drawer-header { flex-direction: row; gap: 16px; padding: 0 12px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
       .has-project-panel .drawer-heading { flex-direction: row; gap: 12px; }
       .has-project-panel .drawer-heading-copy { gap: 4px; }
@@ -1844,6 +1844,10 @@
     .case-story .decision-list { gap: 12px; }
     .case-story .decision-list li { font-size: 14px; line-height: 1.65; }
     .case-story .case-visuals { padding-top: 24px; border-top: 1px solid var(--line); }
+    .case-story .case-challenges { display: block; padding-top: 24px; border-top: 1px solid var(--line); }
+    .case-story .case-challenges > h3 { margin: 0 0 12px; font-size: 18px; }
+    .case-story .case-challenges > ul { display: grid; gap: 10px; margin: 0; padding-left: 20px; color: var(--ink); }
+    .case-story .case-challenges > ul li { padding-left: 2px; font-size: 14px; line-height: 1.65; }
     .case-story .case-visuals > p { margin-bottom: 6px; }
     .case-story .case-visuals > .media-carousel { grid-column: 1 / -1; }
     .case-story .decision-example { padding-top: 28px; border-top: 1px solid var(--line); }
@@ -3932,6 +3936,31 @@
         supplierCopy.textContent = 'As part of the Supplier Data team, we needed to find ways to bring in more security data from suppliers, whether they were engaged, connected or dormant in our clients’ networks.';
         supplierIntro.append(supplierTitle, supplierCopy);
         story.append(supplierIntro);
+      }
+      const unravelledProblems = {
+        'ai-insights': [
+          'Customers lacked the ability to create compelling narratives from our data.',
+          'Customers managed portfolios of thousands of companies and needed to assess them at scale.',
+          'Customers did not always know every methodology by heart.'
+        ],
+        certifications: [
+          'Security certifications and policy data are a top priority for 95% of public- and private-sector clients.',
+          'Meeting the requirement is essential, but regulation will ask for more than a tick-box check.'
+        ]
+      }[getSnapshotSlug(row)];
+      if (unravelledProblems) {
+        const challenges = document.createElement('section');
+        challenges.className = 'case-challenges';
+        const challengesTitle = document.createElement('h3');
+        challengesTitle.textContent = 'What problems we unravelled';
+        const challengesList = document.createElement('ul');
+        unravelledProblems.forEach(problem => {
+          const item = document.createElement('li');
+          item.textContent = problem;
+          challengesList.append(item);
+        });
+        challenges.append(challengesTitle, challengesList);
+        story.append(challenges);
       }
       const addSection = (block, title, className = '') => {
         if (!block || !block.children.length) return;
