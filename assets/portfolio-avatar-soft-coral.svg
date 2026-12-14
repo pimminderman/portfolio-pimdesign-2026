@@ -1,0 +1,48 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="222" height="222" viewBox="0 0 222 222" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Soft coral glass circle" filter="url(#filter0_di_0_5)">
+<circle cx="111" cy="103" r="97" fill="url(#paint0_linear_0_5)" shape-rendering="crispEdges"/>
+<circle cx="111" cy="103" r="97" fill="url(#paint1_linear_0_5)" shape-rendering="crispEdges"/>
+<circle cx="111" cy="103" r="96.1" stroke-width="1.8" stroke="url(#paint2_linear_0_5)" shape-rendering="crispEdges"/>
+</g>
+<defs>
+<filter id="filter0_di_0_5" x="0" y="0" width="222" height="222" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feMorphology radius="4" operator="erode" in="SourceAlpha" result="effect1_dropShadow_0_5"/>
+<feOffset dy="8"/>
+<feGaussianBlur stdDeviation="9"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0196078 0 0 0 0 0.0352941 0 0 0 0 0.0901961 0 0 0 0.44 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_5"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="-2"/>
+<feGaussianBlur stdDeviation="2.5"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.886275 0 0 0 0 0.843137 0 0 0 0.27 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_5"/>
+<feBlend mode="normal" in="effect2_innerShadow_0_5" in2="effect1_dropShadow_0_5" result="effect2_innerShadow_0_5"/>
+</filter>
+<linearGradient id="paint0_linear_0_5" x1="26.6947" y1="39.2267" x2="175.702" y2="163.077" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFE5D6" stop-opacity="0.98"/>
+<stop offset="0.22" stop-color="#FFB5A2" stop-opacity="0.98"/>
+<stop offset="0.48" stop-color="#FDA89A" stop-opacity="0.96"/>
+<stop offset="0.74" stop-color="#F47D74" stop-opacity="0.8"/>
+<stop offset="1" stop-color="#FF9D8D" stop-opacity="0.94"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_5" x1="111" y1="6" x2="111" y2="200" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFF5EA" stop-opacity="0.2"/>
+<stop offset="0.35" stop-color="#FDA89A" stop-opacity="0"/>
+<stop offset="0.7" stop-color="#C95050" stop-opacity="0.1"/>
+<stop offset="0.88" stop-color="#D76558" stop-opacity="0.02"/>
+<stop offset="1" stop-color="#FFC5AD" stop-opacity="0.23"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_5" x1="26.6947" y1="39.2267" x2="175.702" y2="163.077" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFF6EE" stop-opacity="0.98"/>
+<stop offset="0.26" stop-color="#FFE1D4" stop-opacity="0.94"/>
+<stop offset="0.59" stop-color="#F9BCB2" stop-opacity="0.4"/>
+<stop offset="0.8" stop-color="#AE6777" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#FFD4C8" stop-opacity="0.9"/>
+</linearGradient>
+</defs>
+</svg>
