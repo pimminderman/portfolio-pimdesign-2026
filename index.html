@@ -1199,8 +1199,8 @@
       height: calc(100dvh - clamp(16px, 4vh, 48px));
       border-radius: 8px;
     }
-    .row.is-expanded-case .work-card-art { right: auto; width: 100%; height: var(--case-from-art-height, 52%); bottom: auto; border-radius: 8px 0 0; transition: width 760ms cubic-bezier(.2, .82, .2, 1), height 760ms cubic-bezier(.2, .82, .2, 1); }
-    .row.is-expanded-case.is-expanded-case--open .work-card-art { width: 50%; height: var(--case-expanded-hero-height); }
+    .row.is-expanded-case .work-card-art { right: auto; width: 100%; height: var(--case-from-art-height, 52%); bottom: auto; border-radius: 8px 8px 0 0; transition: width 760ms cubic-bezier(.2, .82, .2, 1), height 760ms cubic-bezier(.2, .82, .2, 1); }
+    .row.is-expanded-case.is-expanded-case--open .work-card-art { width: 100%; height: var(--case-expanded-hero-height); }
     .row.is-expanded-case .main {
       position: absolute;
       inset: 0 0 auto 50%;
@@ -1240,7 +1240,6 @@
       .row.is-expanded-case .drawer-subtitle { font-size: 12px; }
       .row.is-expanded-case .drawer-content { padding: 16px 12px 28px; }
       .row.is-expanded-case > .case-dialog-actions { top: 12px; margin: 12px 12px -52px 0; }
-      .row.is-expanded-case.is-expanded-case--open .work-card-art { width: 38%; border-radius: 8px 0 0; }
       .row.is-expanded-case .main { inset: 0 0 auto 38%; width: 62%; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 12px; }
       .row.is-expanded-case .company, .row.is-expanded-case .company-logo { width: 24px; height: 24px; }
     }
