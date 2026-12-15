@@ -1900,9 +1900,9 @@
     }
     .has-project-panel .drawer-header::after { display: none; }
     .has-project-panel .drawer-heading { order: 1; flex-direction: row; align-items: center; gap: 12px; }
-    .has-project-panel .drawer-back { order: 2; width: auto; min-width: 78px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
-    .has-project-panel .drawer-back svg { display: none; }
-    .has-project-panel .drawer-back::after { content: 'Close'; }
+    .has-project-panel .drawer-back { order: 2; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); }
+    .has-project-panel .drawer-back svg { display: block; }
+    .has-project-panel .drawer-back::after { content: none; }
     .has-project-panel .drawer-heading-copy { gap: 4px; }
     .has-project-panel .drawer-title { font-size: 18px; }
     .has-project-panel .drawer-subtitle { margin: 0; line-height: 1.4; }
@@ -2577,9 +2577,9 @@
     .share-link-popover .share-case-url { min-width: 0; width: 100%; height: 36px; padding: 0 9px; border: 1px solid #475569; border-radius: 7px; background: #111c2d; color: #f8fafc; font: 12px/1 Geist, system-ui, sans-serif; }
     .share-link-popover .copy-share-link { min-height: 36px; padding-inline: 10px; border-radius: 7px; }
     .share-link-popover .share-copy-status { grid-column: 1 / -1; min-height: 1em; color: #cbd5e1; font: 400 11px/1.3 Geist, system-ui, sans-serif; }
-    .shared-drawer.has-project-panel .drawer-back { position: relative; order: 2; width: auto; min-width: 78px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); }
-    .shared-drawer.has-project-panel .drawer-back svg { display: none; }
-    .shared-drawer.has-project-panel .drawer-back::after { content: 'Close'; }
+    .shared-drawer.has-project-panel .drawer-back { position: relative; order: 2; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: #182334; color: #f8fafc; }
+    .shared-drawer.has-project-panel .drawer-back svg { display: block; }
+    .shared-drawer.has-project-panel .drawer-back::after { content: none; }
     .shared-drawer.has-project-panel .drawer-back:hover { background: color-mix(in srgb, var(--card) 88%, var(--ink)); color: var(--ink); border-color: var(--line); }
     .row.is-expanded-case .drawer-back { order: 2; }
     .has-project-panel .drawer-back:hover { background: color-mix(in srgb, var(--card) 88%, var(--ink)); color: var(--ink); border-color: var(--line); }
@@ -3417,7 +3417,7 @@
             <span class="share-copy-status" aria-live="polite">Select the link to copy it in this browser.</span>
           </div>
         </details>
-        <button class="close drawer-back" type="button" aria-label="Return to Work" title="Return to Work"><svg class="return-key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v8a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></svg></button>
+        <button class="close drawer-back" type="button" aria-label="Return to Work"><svg class="return-key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v8a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></svg></button>
       </div>
     </div>
     <form id="feedback-note" class="feedback-note" aria-label="Leave feedback about this case study">
