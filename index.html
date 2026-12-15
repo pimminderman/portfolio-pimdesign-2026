@@ -1135,8 +1135,6 @@
       perspective: 1400px;
     }
 
-    html:has(body[data-portfolio-view="list"]) { scroll-snap-type: y proximity; }
-
     .case-index-panel > .list > .row {
       isolation: isolate;
       display: block;
@@ -1148,20 +1146,24 @@
       border-radius: 8px;
       background: #080f1c;
       box-shadow: 0 20px 48px rgb(2 8 23 / 24%);
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-      transform: translateY(8px);
-      transition: transform 560ms cubic-bezier(.22, 1, .36, 1), box-shadow 560ms ease;
+      transform: none;
+      transition: box-shadow 320ms ease;
     }
 
     .case-index-panel > .list > .row.is-active {
       z-index: 2;
       border-color: rgb(203 213 225 / 48%);
       box-shadow: 0 22px 52px rgb(2 8 23 / 30%);
-      transform: translateY(0);
+      transform: none;
     }
 
-    .case-index-panel > .list > .row.is-past { transform: translateY(-4px); }
+    .case-index-panel > .list > .row.is-past { transform: none; }
+    @media (hover: hover) and (pointer: fine) {
+      .case-index-panel > .list > .row:hover {
+        outline: 1px solid #fda89a;
+        outline-offset: -1px;
+      }
+    }
 
     .case-index-panel > .list > .row .work-card-art { height: 52%; bottom: auto; }
 
@@ -1197,7 +1199,8 @@
       height: calc(100dvh - clamp(16px, 4vh, 48px));
       border-radius: 8px;
     }
-    .row.is-expanded-case .work-card-art { right: auto; width: 50%; height: var(--case-expanded-hero-height); bottom: auto; border-radius: 8px 0 0; transition: width 760ms cubic-bezier(.2, .82, .2, 1), height 760ms cubic-bezier(.2, .82, .2, 1); }
+    .row.is-expanded-case .work-card-art { right: auto; width: 100%; height: var(--case-from-art-height, 52%); bottom: auto; border-radius: 8px 0 0; transition: width 760ms cubic-bezier(.2, .82, .2, 1), height 760ms cubic-bezier(.2, .82, .2, 1); }
+    .row.is-expanded-case.is-expanded-case--open .work-card-art { width: 50%; height: var(--case-expanded-hero-height); }
     .row.is-expanded-case .main {
       position: absolute;
       inset: 0 0 auto 50%;
@@ -1237,7 +1240,7 @@
       .row.is-expanded-case .drawer-subtitle { font-size: 12px; }
       .row.is-expanded-case .drawer-content { padding: 16px 12px 28px; }
       .row.is-expanded-case > .case-dialog-actions { top: 12px; margin: 12px 12px -52px 0; }
-      .row.is-expanded-case .work-card-art { width: 38%; border-radius: 8px 0 0; }
+      .row.is-expanded-case.is-expanded-case--open .work-card-art { width: 38%; border-radius: 8px 0 0; }
       .row.is-expanded-case .main { inset: 0 0 auto 38%; width: 62%; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 12px; }
       .row.is-expanded-case .company, .row.is-expanded-case .company-logo { width: 24px; height: 24px; }
     }
@@ -2564,7 +2567,7 @@
     .case-dialog-actions .drawer-back { position: relative; top: auto; right: auto; bottom: auto; left: auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 999px; font-size: 13px; line-height: 1; }
     .case-dialog-actions .drawer-back svg { position: static; display: block; width: 16px; height: 16px; margin: 0; transform: none; }
     .case-dialog-actions .drawer-back::after { content: none; }
-    .case-dialog-actions .drawer-back .return-key-icon { display: block; color: currentColor; font: 400 26px/1 system-ui, sans-serif; transform: translateY(-1px); }
+    .case-dialog-actions .drawer-back .return-key-icon { display: block; width: 19px; height: 19px; color: currentColor; }
     .case-dialog-actions .share-label { white-space: nowrap; }
     .share-action { position: relative; }
     .share-case { list-style: none; }
@@ -2582,14 +2585,9 @@
     .has-project-panel .drawer-back:hover { background: color-mix(in srgb, var(--card) 88%, var(--ink)); color: var(--ink); border-color: var(--line); }
     .row.is-expanded-case .case-dialog-actions .drawer-back svg { display: block; }
     .row.is-expanded-case .case-dialog-actions .drawer-back::after { content: none; }
-    .row.is-expanded-case .case-dialog-actions .drawer-back { border-color: transparent; background: transparent; transition: opacity 120ms ease-out, color 120ms ease-out; }
-    .row.is-expanded-case .case-dialog-actions .drawer-back:hover { border-color: transparent; background: transparent; color: #f8fafc; }
+    .row.is-expanded-case .case-dialog-actions .drawer-back { width: 44px; min-width: 44px; height: 44px; min-height: 44px; border-color: rgb(226 232 240 / 30%); background: #182334; color: #f8fafc; transition: background-color 120ms ease-out, border-color 120ms ease-out; }
+    .row.is-expanded-case .case-dialog-actions .drawer-back:hover { border-color: #fda89a; background: #263449; color: #f8fafc; }
     .row.is-expanded-case .case-dialog-actions .drawer-back:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
-    @media (hover: hover) and (pointer: fine) {
-      .row.is-expanded-case .case-dialog-actions .drawer-back { opacity: 0; pointer-events: none; }
-      .row.is-expanded-case:hover .case-dialog-actions .drawer-back,
-      .row.is-expanded-case:focus-within .case-dialog-actions .drawer-back { opacity: 1; pointer-events: auto; }
-    }
     body.snapshot-open > .row.is-expanded-case > .case-dialog-actions { position: sticky; top: 16px; grid-row: 1 / span 2; grid-column: 1; justify-self: end; align-self: start; margin: 16px 16px -56px 0; }
     body.snapshot-open > .row.is-expanded-case:has(> .case-dialog-actions .drawer-back:hover) { top: clamp(36px, calc(2vh + 28px), 56px); }
     @media (hover: hover) and (pointer: fine) {
@@ -2819,11 +2817,16 @@
       .case-index-panel > .list > .row .company-logo { width: 28px; height: 28px; }
       .case-index-panel > .list > .row .copy h3 { font-size: 16px; }
       .portfolio-navigation {
-        justify-content: space-between;
+        flex: 0 1 auto;
+        justify-content: flex-start;
       }
       .portfolio-navigation button {
         min-height: 40px;
+        padding-inline: 10px;
       }
+      .views-panel .connect-control { margin-left: auto; }
+      .case-dialog-actions .share-case { width: 44px; height: 44px; min-height: 44px; padding: 0; }
+      .case-dialog-actions .share-label { display: none; }
       .views-panel .connect-toggle {
         justify-content: center;
         width: 40px;
@@ -3406,7 +3409,7 @@
       </div>
       <div class="case-dialog-actions" role="group" aria-label="Case study actions">
         <details class="share-action">
-          <summary class="share-case" role="button" aria-controls="share-link-popover" aria-expanded="false" title="Share case study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span class="share-label" aria-live="polite">Share</span></summary>
+          <summary class="share-case" role="button" aria-label="Share case study" aria-controls="share-link-popover" aria-expanded="false" title="Share case study"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/></svg><span class="share-label" aria-live="polite">Share</span></summary>
           <div id="share-link-popover" class="share-link-popover" role="group" aria-label="Share case study link">
             <label for="share-case-url">Case study link</label>
             <input id="share-case-url" class="share-case-url" type="url" readonly>
@@ -3414,7 +3417,7 @@
             <span class="share-copy-status" aria-live="polite">Select the link to copy it in this browser.</span>
           </div>
         </details>
-        <button class="close drawer-back" type="button" aria-label="Return to Work"><span class="return-key-icon" aria-hidden="true">↵</span></button>
+        <button class="close drawer-back" type="button" aria-label="Return to Work" title="Return to Work"><svg class="return-key-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v8a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></svg></button>
       </div>
     </div>
     <form id="feedback-note" class="feedback-note" aria-label="Leave feedback about this case study">
@@ -4091,6 +4094,14 @@
       }
       state.closing = true;
       document.body.classList.add('snapshot-closing');
+      // Return to the live placeholder, not the viewport coordinates captured
+      // when opening: the page may have moved while the case was reading.
+      const destination = state.placeholder.getBoundingClientRect();
+      state.row.style.setProperty('--case-from-left', `${destination.left}px`);
+      state.row.style.setProperty('--case-from-top', `${destination.top}px`);
+      state.row.style.setProperty('--case-from-width', `${destination.width}px`);
+      state.row.style.setProperty('--case-from-height', `${destination.height}px`);
+      state.row.style.setProperty('--case-from-art-height', `${destination.height * .52}px`);
       // Closing with animation.reverse() reverses the ease curve too, which
       // makes the copy lag behind the shell and then drop into the card.
       // Start a fresh forward-timed interpolation to the exact card position
@@ -4150,6 +4161,7 @@
       row.style.setProperty('--case-from-top', `${fromTop}px`);
       row.style.setProperty('--case-from-width', `${fromWidth}px`);
       row.style.setProperty('--case-from-height', `${fromHeight}px`);
+      row.style.setProperty('--case-from-art-height', `${cardHeight * .52}px`);
       row.style.setProperty('--case-hero-height', `${fromStoryLink ? Math.min(320, Math.max(180, window.innerHeight * 0.38)) : cardHeight}px`);
       row.style.setProperty('--case-expanded-hero-height', `${fromStoryLink ? Math.min(320, Math.max(180, window.innerHeight * 0.38)) : Math.max(180, Math.min(cardHeight / 2, 320))}px`);
       row.style.setProperty('--case-copy-width', `${cardCopyWidth}px`);
