@@ -1508,6 +1508,23 @@
       display: inline-block;
     }
 
+    .akqa-story-wrapper:focus-within,
+    .akqa-story-wrapper:hover { z-index: 12; }
+
+    .akqa-story-wrapper .akqa-work-preview {
+      top: calc(100% + 10px);
+      right: auto;
+      left: var(--story-preview-left, 0px);
+      width: min(320px, calc(100vw - 32px));
+      border-radius: 8px;
+      transform: translateY(-5px);
+    }
+
+    .akqa-story-wrapper:hover .akqa-work-preview,
+    .akqa-story-wrapper:focus-within .akqa-work-preview {
+      transform: translateY(0);
+    }
+
     .proquo-story-wrapper {
       position: relative;
       display: inline-block;
@@ -1516,7 +1533,7 @@
     .akqa-story-wrapper:hover .akqa-work-preview,
     .akqa-story-wrapper:focus-within .akqa-work-preview {
       opacity: 1;
-      transform: translateY(-50%) translateX(0);
+      transform: translateY(0);
       visibility: visible;
       transition: opacity 180ms ease, transform 180ms ease;
     }
@@ -3928,6 +3945,16 @@
         });
 
         const previewHost = preview.closest(hostSelector);
+        if (previewHost?.classList.contains('akqa-story-wrapper')) {
+          const positionPreview = () => {
+            const hostRect = previewHost.getBoundingClientRect();
+            const width = Math.min(320, window.innerWidth - 32);
+            const left = Math.max(16, Math.min(hostRect.left, window.innerWidth - width - 16));
+            previewHost.style.setProperty('--story-preview-left', `${left - hostRect.left}px`);
+          };
+          previewHost.addEventListener('pointerenter', positionPreview);
+          previewHost.addEventListener('focusin', positionPreview);
+        }
         if (!touchPointerQuery.matches) {
           previewHost.addEventListener('pointerenter', () => previewVideo.play().catch(() => {}));
           previewHost.addEventListener('pointerleave', () => {
