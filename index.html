@@ -4682,6 +4682,56 @@
       });
     }
 
+    function appendDomainDecisions(chapter) {
+      const decisions = [
+        ['Balance fast client investigation with straightforward supplier verification.', 'Suppliers were often inactive or disengaged. Make verification quick when they participate, while allowing clients to analyse findings without waiting for a response.'],
+        ['Present assets and findings in a scannable table.', 'Distinguish discovered assets, assets being scanned in the background and inactive assets. Structure the information so users and user-controlled agents can identify each asset’s status and associated findings.'],
+        ['Make discovery continuous.', 'Continuous discovery reduces reliance on manual supplier submissions.'],
+        ['Identify potential assets from existing information.', 'Use company, product and website information to identify potential assets.']
+      ];
+      chapter.classList.add('design-decisions--chapter');
+      const title = document.createElement('h3');
+      title.textContent = 'Design decisions';
+      const intro = document.createElement('p');
+      intro.textContent = 'These decisions connected continuous discovery with a fast path to investigation and supplier verification. Curious how the flow works in practice?';
+      const link = document.createElement('a');
+      link.className = 'prototype-link-button';
+      link.href = 'https://riskledger-assets-prototype.pim-minderman89.chatgpt.site/';
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      link.textContent = 'Explore the interactive prototype';
+      chapter.replaceChildren(title, intro, link);
+      decisions.forEach(([heading, rationale], index) => {
+        const section = document.createElement('section');
+        section.className = 'decision-example';
+        const content = document.createElement('div');
+        content.className = 'decision-example-content';
+        const name = document.createElement('h4');
+        name.className = 'decision-example-title';
+        name.textContent = heading;
+        const explanation = document.createElement('p');
+        explanation.className = 'decision-rationale';
+        explanation.textContent = rationale;
+        content.append(name, explanation);
+        if (index === 1) {
+          const figure = document.createElement('figure');
+          const frame = document.createElement('div');
+          frame.className = 'decision-example-media';
+          const image = document.createElement('img');
+          image.src = 'assets/asset-discovery-list.png';
+          image.alt = 'Risk Ledger discovered assets list with supplier verification controls';
+          image.loading = 'lazy';
+          frame.append(image);
+          const caption = document.createElement('figcaption');
+          caption.textContent = 'Discovered assets';
+          figure.append(frame, caption);
+          content.append(figure);
+        }
+        section.append(content);
+        chapter.append(section);
+      });
+    }
+
     function appendAiInsightDecisions(chapter) {
       const decisions = [
         {
@@ -4770,25 +4820,30 @@
       headline.textContent = framing[0];
       const summary = document.createElement('p');
       summary.textContent = row.querySelector('.copy > p, .project-copy > p')?.textContent.trim() || '';
-      if (getSnapshotSlug(row) === 'certifications') {
+      if (['certifications', 'domain-assets'].includes(getSnapshotSlug(row))) {
         const hero = document.createElement('figure');
         hero.className = 'case-hero';
         const screen = document.createElement('div');
         screen.className = 'case-hero-screen';
         const video = document.createElement('video');
-        video.src = 'assets/security-certifications-build.mov';
+        const isDomain = getSnapshotSlug(row) === 'domain-assets';
+        video.src = isDomain ? 'assets/asset-discovery-walkthrough.mov' : 'assets/security-certifications-build.mov';
         video.autoplay = true;
         video.controls = true;
         video.muted = true;
         video.loop = true;
         video.playsInline = true;
         video.preload = 'metadata';
-        video.setAttribute('aria-label', 'Security certifications discovery and details walkthrough');
+        video.setAttribute('aria-label', isDomain ? 'Automated asset discovery walkthrough' : 'Security certifications discovery and details walkthrough');
         screen.append(video);
         hero.append(screen);
         intro.append(hero);
+        if (isDomain) {
+          intro.append(headline);
+          if (summary.textContent) intro.append(summary);
+        }
       }
-      if (getSnapshotSlug(row) !== 'certifications') {
+      if (!['certifications', 'domain-assets'].includes(getSnapshotSlug(row))) {
         const caption = document.createElement('p');
         caption.className = 'case-visual-caption';
         caption.textContent = framing[1];
@@ -4877,7 +4932,7 @@
         }
         story.append(section);
       };
-      if (['certifications', 'ai-insights'].includes(getSnapshotSlug(row))) {
+      if (['certifications', 'ai-insights', 'domain-assets'].includes(getSnapshotSlug(row))) {
         const chapterTitle = document.createElement('h3');
         chapterTitle.className = 'case-chapter-title';
         chapterTitle.textContent = 'Discovery and validation';
@@ -4888,6 +4943,10 @@
       addSection(findBlock('Why we solved it'), 'Why it mattered');
       addSection(findBlock('Outcome'), 'Impact', 'case-outcome');
       addSection(findBlock('Design decisions'), 'The design decisions', 'design-decisions');
+      if (getSnapshotSlug(row) === 'domain-assets') {
+        const decisions = story.querySelector('.design-decisions');
+        if (decisions) appendDomainDecisions(decisions);
+      }
       if (getSnapshotSlug(row) === 'ai-insights') {
         const decisions = story.querySelector('.design-decisions');
         if (decisions) appendAiInsightDecisions(decisions);
