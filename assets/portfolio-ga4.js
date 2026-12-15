@@ -1,0 +1,110 @@
+(() => {
+  'use strict';
+  const ID = 'G-124BEVFQ4M', KEY = 'pim-ga4-consent';
+  const allowed = new Set(['transparency','ai-insights','domain-assets','certifications','painter-carpentry']);
+  let enabled = false, loaded = false, current = '', elapsed = 0, last = 0, depth = 0;
+  let preference; try { preference = localStorage.getItem(KEY); } catch {}
+  const campaign = new URL(location.href).searchParams.get('utm_campaign') || '';
+  const application = /^app_[a-z0-9]{4,64}$/i.test(campaign) ? campaign : '';
+  const caseId = () => {
+    const value = new URL(location.href).searchParams.get('case') || '';
+    return allowed.has(value) ? value : location.pathname.endsWith('/painter-carpentry.html') ? 'painter-carpentry' : '';
+  };
+  const cleanUrl = () => {
+    const u = new URL(location.href);
+    u.search = ''; u.hash = '';
+    if (caseId()) u.searchParams.set('case', caseId());
+    if (application) {
+      u.searchParams.set('utm_source','job_application');
+      u.searchParams.set('utm_medium','portfolio');
+      u.searchParams.set('utm_campaign',application);
+    }
+    return u.href;
+  };
+  function event(name, fields = {}) {
+    if (!enabled) return;
+    window.gtag('event', name, { ...fields, ...(application ? { application_id: application } : {}), page_location: cleanUrl() });
+  }
+  function tick() {
+    const now = performance.now();
+    if (enabled && current && document.visibilityState === 'visible' && document.hasFocus() && last) elapsed += Math.min(now-last, 1250);
+    last = now;
+  }
+  function flush() {
+    if (!current) return;
+    tick();
+    if (elapsed >= 1000) event('case_study_engagement', {case_id:current, active_seconds:Math.round(elapsed/1000)});
+    elapsed = 0;
+  }
+  function route() {
+    if (!enabled) return;
+    const next = caseId();
+    if (next === current) return;
+    if (current) { flush(); event('case_study_close',{case_id:current}); }
+    current = next; depth = 0; elapsed = 0; last = performance.now();
+    if (current) event('case_study_open',{case_id:current});
+  }
+  function start() {
+    if (enabled) return;
+    enabled = true;
+    window['ga-disable-' + ID] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+    window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    if (!loaded) {
+      window.gtag('js',new Date());
+      window.gtag('config',ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:cleanUrl(),page_referrer:''});
+      const script = document.createElement('script');
+      script.async = true; script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+      document.head.append(script); loaded = true;
+    }
+    event('page_view'); event('portfolio_open'); current = ''; route();
+  }
+  function choose(value) {
+    preference = value;
+    try { localStorage.setItem(KEY,value); } catch {}
+    if (value === 'yes') start();
+    else {
+      enabled = false; current = ''; elapsed = 0;
+      window['ga-disable-' + ID] = true;
+      if (window.gtag) window.gtag('consent','update',{analytics_storage:'denied'});
+      document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>/^_ga(?:_|$)/.test(n)).forEach(n=>{
+        document.cookie = n+'=; Max-Age=0; path=/';
+        document.cookie = n+'=; Max-Age=0; path=/; domain='+location.hostname;
+      });
+    }
+    panel.hidden = true;
+  }
+  const style = document.createElement('style');
+  style.textContent = '#pim-privacy-panel[hidden]{display:none!important} #pim-privacy-panel{position:fixed;bottom:48px;right:12px;z-index:2147483647;max-width:340px;width:calc(100% - 24px);box-sizing:border-box;background:#fff;color:#222;padding:16px;border:1px solid #aaa;border-radius:12px;font:14px/1.5 system-ui;box-shadow:0 4px 20px #0002} #pim-privacy-panel button,#pim-privacy-settings{font:13px system-ui;color:#222;background:#fff;border:1px solid #999;border-radius:6px;padding:8px;cursor:pointer} #pim-privacy-settings{position:fixed;right:12px;bottom:10px;z-index:2147483646}';
+  document.head.append(style);
+  const panel = document.createElement('section');
+  panel.id='pim-privacy-panel'; panel.setAttribute('aria-label','Analytics preferences');
+  panel.innerHTML='<strong>Optional analytics</strong><p>Google Analytics helps me understand which portfolio projects are viewed and how application links perform. It uses cookies if you allow it. Advertising tracking is disabled. You can change your choice anytime. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a>.</p><button type="button" data-choice="yes">Allow analytics</button> <button type="button" data-choice="no">Decline</button>';
+  panel.hidden = preference === 'yes' || preference === 'no';
+  panel.addEventListener('click',e=>{const choice=e.target.closest('button')?.dataset.choice;if(choice)choose(choice);});
+  const settings=document.createElement('button');settings.type='button';settings.id='pim-privacy-settings';settings.textContent='Analytics preferences';settings.onclick=()=>{panel.hidden=!panel.hidden;};
+  document.body.append(panel,settings);
+  if(preference==='yes')start();
+  setInterval(()=>{route();tick();if(elapsed>=15000)flush();},1000);
+  document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)flush();});
+  window.addEventListener('pagehide',flush);
+  window.addEventListener('popstate',route);
+  document.addEventListener('scroll',e=>{
+    if(!enabled||!current)return;
+    const t=e.target===document?document.scrollingElement:e.target;
+    if(!t||!t.closest?.('.is-expanded-case, #snapshot-drawer') && t!==document.scrollingElement)return;
+    const max=t.scrollHeight-t.clientHeight;if(max<=0)return;
+    const pct=Math.floor(100*t.scrollTop/max);
+    for(const threshold of [25,50,75,90])if(pct>=threshold&&depth<threshold){depth=threshold;event('case_study_scroll',{case_id:current,scroll_percent:threshold});}
+  },true);
+  document.addEventListener('click',e=>{
+    const a=e.target.closest?.('a[href]');
+    if(a){
+      const href=a.getAttribute('href')||'';
+      if(href.startsWith('mailto:'))event('contact_click',{contact_method:'email'});
+      if(a.hasAttribute('download')||/\.pdf(?:$|[?#])/i.test(href))event('cv_download');
+    }
+    if(e.target.closest?.('.share-case'))event('case_study_share',{case_id:current||caseId()});
+  },true);
+})();
