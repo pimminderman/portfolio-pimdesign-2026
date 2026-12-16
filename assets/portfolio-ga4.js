@@ -3,6 +3,7 @@
   const ID = 'G-124BEVFQ4M', KEY = 'pim-ga4-consent';
   const allowed = new Set(['transparency','ai-insights','domain-assets','certifications','painter-carpentry']);
   let enabled = false, loaded = false, current = '', elapsed = 0, last = 0, depth = 0;
+  let entrySource = '', pendingEntry = null;
   let preference; try { preference = localStorage.getItem(KEY); } catch {}
   const campaign = new URL(location.href).searchParams.get('utm_campaign') || '';
   const application = /^app_[a-z0-9]{4,64}$/i.test(campaign) ? campaign : '';
@@ -33,16 +34,17 @@
   function flush() {
     if (!current) return;
     tick();
-    if (elapsed >= 1000) event('case_study_engagement', {case_id:current, active_seconds:Math.round(elapsed/1000)});
+    if (elapsed >= 1000) event('case_study_engagement', {case_id:current, active_seconds:Math.round(elapsed/1000),entry_source:entrySource});
     elapsed = 0;
   }
-  function route() {
+  function route(source = 'unknown') {
     if (!enabled) return;
     const next = caseId();
     if (next === current) return;
-    if (current) { flush(); event('case_study_close',{case_id:current}); }
+    if (current) { flush(); event('case_study_close',{case_id:current,entry_source:entrySource}); }
     current = next; depth = 0; elapsed = 0; last = performance.now();
-    if (current) event('case_study_open',{case_id:current});
+    entrySource = current ? source : '';
+    if (current) event('case_study_open',{case_id:current,entry_source:entrySource});
   }
   function start() {
     if (enabled) return;
@@ -58,7 +60,7 @@
       script.async = true; script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
       document.head.append(script); loaded = true;
     }
-    event('page_view'); event('portfolio_open'); current = ''; route();
+    event('page_view'); event('portfolio_open'); current = ''; route('direct');
   }
   function choose(value) {
     preference = value;
@@ -89,22 +91,41 @@
   setInterval(()=>{route();tick();if(elapsed>=15000)flush();},1000);
   document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)flush();});
   window.addEventListener('pagehide',flush);
-  window.addEventListener('popstate',route);
+  window.addEventListener('popstate',()=>{pendingEntry=null;route('history');});
+  for (const method of ['pushState','replaceState']) {
+    const original = history[method];
+    history[method] = function(...args) {
+      const result = original.apply(this,args);
+      const next = caseId();
+      const source = pendingEntry && pendingEntry.id === next && performance.now()-pendingEntry.time < 2000 ? pendingEntry.source : 'navigation';
+      pendingEntry = null;
+      route(source);
+      return result;
+    };
+  }
   document.addEventListener('scroll',e=>{
     if(!enabled||!current)return;
     const t=e.target===document?document.scrollingElement:e.target;
     if(!t||!t.closest?.('.is-expanded-case, #snapshot-drawer') && t!==document.scrollingElement)return;
     const max=t.scrollHeight-t.clientHeight;if(max<=0)return;
     const pct=Math.floor(100*t.scrollTop/max);
-    for(const threshold of [25,50,75,90])if(pct>=threshold&&depth<threshold){depth=threshold;event('case_study_scroll',{case_id:current,scroll_percent:threshold});}
+    for(const threshold of [25,50,75,90])if(pct>=threshold&&depth<threshold){depth=threshold;event('case_study_scroll',{case_id:current,scroll_percent:threshold,entry_source:entrySource});}
   },true);
   document.addEventListener('click',e=>{
+    const story=e.target.closest?.('.case-link[data-case-target]');
+    const card=e.target.closest?.('#case-index [data-case], .row[data-case]');
+    if(story && allowed.has(story.dataset.caseTarget)) {
+      pendingEntry={id:story.dataset.caseTarget,source:'story',time:performance.now()};
+    } else if(card && allowed.has(card.dataset.case) && !card.classList.contains('is-expanded-case') &&
+      (e.target.closest('.trigger') || !e.target.closest('a,button,input,textarea,select,video,[contenteditable="true"]'))) {
+      pendingEntry={id:card.dataset.case,source:'cards',time:performance.now()};
+    }
     const a=e.target.closest?.('a[href]');
     if(a){
       const href=a.getAttribute('href')||'';
       if(href.startsWith('mailto:'))event('contact_click',{contact_method:'email'});
       if(a.hasAttribute('download')||/\.pdf(?:$|[?#])/i.test(href))event('cv_download');
     }
-    if(e.target.closest?.('.share-case'))event('case_study_share',{case_id:current||caseId()});
+    if(e.target.closest?.('.share-case'))event('case_study_share',{case_id:current||caseId(),entry_source:entrySource||'unknown'});
   },true);
 })();
