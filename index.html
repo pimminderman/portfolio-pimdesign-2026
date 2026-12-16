@@ -1366,7 +1366,7 @@
     body[data-theme="light"] .row.is-expanded-case .risk-ledger-mark--gradient { display: none; }
     /* In the expanded card, keep the title, company and summary inside the image header. */
     .row.is-expanded-case .work-card-art { width: 100%; border-radius: 8px 8px 0 0; }
-    .row.is-expanded-case .work-card-art::after { background: linear-gradient(180deg, rgb(15 23 42 / 0%) 24%, rgb(15 23 42 / 26%) 54%, rgb(15 23 42 / 94%) 100%); }
+    .row.is-expanded-case .work-card-art::after { background: linear-gradient(180deg, rgb(15 23 42 / 0%) 20%, rgb(15 23 42 / 35%) 42%, rgb(15 23 42 / 92%) 72%, #0f172a 100%); }
     .row.is-expanded-case .main { inset: 0; width: 100%; align-content: end; align-items: start; padding: 24px clamp(20px, 4vw, 48px); background: linear-gradient(180deg, transparent 26%, rgb(15 23 42 / 82%) 100%); }
     .row.is-expanded-case .company { align-self: start; }
     @media (max-width: 600px) {
@@ -1375,8 +1375,26 @@
       .row.is-expanded-case .company, .row.is-expanded-case .company-logo { width: 24px; height: 24px; }
     }
     .row.is-expanded-case[data-case="ai-insights"] .main { padding-bottom: 0; }
-    @keyframes case-story-link-fade { from { opacity: 0; } to { opacity: 1; } }
-    body.snapshot-open .row.is-expanded-case.is-story-link-opening { animation: case-story-link-fade 520ms ease-out both; }
+    @keyframes case-story-link-slide {
+      from { transform: translateY(100dvh); }
+      to { transform: translateY(0); }
+    }
+    body.snapshot-open .row.is-expanded-case.is-story-link-opening {
+      animation: case-story-link-slide 300ms cubic-bezier(.2, .82, .2, 1) both;
+    }
+    .prototype-mobile-note { display: none; }
+    @media (max-width: 600px) {
+      .row.is-expanded-case .main { padding: 16px 16px 24px; gap: 12px; }
+      .row.is-expanded-case .copy h3 { font-size: 16px; }
+      .row.is-expanded-case[data-case="ai-insights"] .main { padding-bottom: 24px; }
+      .prototype-link-button[aria-disabled="true"],
+      .prototype-link-button[aria-disabled="true"]:hover {
+        background: #475569;
+        color: #e2e8f0;
+        cursor: not-allowed;
+      }
+      .prototype-mobile-note { display: block; margin: -16px 0 24px; color: var(--muted); font-size: 13px; }
+    }
     .case-index-panel > .list > .row .trigger {
       border-radius: 8px;
       outline-offset: -5px;
@@ -4208,7 +4226,10 @@
       row.style.setProperty('--case-from-height', `${fromHeight}px`);
       row.style.setProperty('--case-from-art-height', `${cardHeight * .52}px`);
       row.style.setProperty('--case-hero-height', `${fromStoryLink ? Math.min(320, Math.max(180, window.innerHeight * 0.38)) : cardHeight}px`);
-      row.style.setProperty('--case-expanded-hero-height', `${fromStoryLink ? Math.min(320, Math.max(180, window.innerHeight * 0.38)) : Math.max(180, Math.min(cardHeight / 2, 320))}px`);
+      const heroHeight = window.matchMedia('(max-width: 600px)').matches
+        ? Math.min(400, Math.max(320, window.innerHeight * 0.4))
+        : fromStoryLink ? Math.min(320, Math.max(180, window.innerHeight * 0.38)) : Math.max(180, Math.min(cardHeight / 2, 320));
+      row.style.setProperty('--case-expanded-hero-height', `${heroHeight}px`);
       row.style.setProperty('--case-copy-width', `${cardCopyWidth}px`);
       row.classList.add('is-expanded-case', 'has-project-panel', 'is-active');
       document.body.append(row);
@@ -4240,6 +4261,10 @@
       activeRow = row;
       updateSnapshotMetadata(row);
       document.body.classList.add('snapshot-open');
+      if (fromStoryLink) {
+        row.addEventListener('animationend', () => row.classList.remove('is-story-link-opening'), { once: true });
+        if (shouldReduceMotion()) row.classList.remove('is-story-link-opening');
+      }
       const activate = () => {
         if (expandedCaseState?.row !== row) return;
         row.classList.add('is-expanded-case--open');
@@ -4262,7 +4287,7 @@
         window.setTimeout(() => {
           getActiveCloseButton()?.focus({ preventScroll: true });
           row.scrollTo({ top: 0, behavior: 'instant' });
-        }, 180);
+        }, fromStoryLink ? 300 : 180);
       };
       if (fromStoryLink || shouldReduceMotion()) activate();
       else window.requestAnimationFrame(() => window.requestAnimationFrame(activate));
@@ -4980,6 +5005,30 @@
       details.replaceWith(story);
     }
 
+    const mobilePrototypeQuery = window.matchMedia('(max-width: 600px)');
+    function updatePrototypeAvailability() {
+      drawerContent.querySelectorAll('.prototype-link-button').forEach(link => {
+        if (!link.dataset.prototypeUrl) link.dataset.prototypeUrl = link.href;
+        let note = link.nextElementSibling;
+        if (!note?.classList.contains('prototype-mobile-note')) {
+          note = document.createElement('span');
+          note.className = 'prototype-mobile-note';
+          note.textContent = 'Only on desktop';
+          link.after(note);
+        }
+        if (mobilePrototypeQuery.matches) {
+          link.removeAttribute('href');
+          link.setAttribute('aria-disabled', 'true');
+          link.setAttribute('tabindex', '-1');
+        } else {
+          link.href = link.dataset.prototypeUrl;
+          link.removeAttribute('aria-disabled');
+          link.removeAttribute('tabindex');
+        }
+      });
+    }
+    mobilePrototypeQuery.addEventListener('change', updatePrototypeAvailability);
+
     function replaceDrawerContent(row, animate) {
       const source = row.querySelector('.snapshot-template');
       const render = () => {
@@ -5001,6 +5050,7 @@
         drawer.setAttribute('aria-describedby', 'snapshot-drawer-subtitle');
         drawerSubtitle.id = 'snapshot-drawer-subtitle';
         composeCaseStory(row);
+        updatePrototypeAvailability();
         setNoteAttachment(row.dataset.project ? 'this project' : 'this case study');
         setNoteTargetSelection(false);
         window.requestAnimationFrame(() => {
