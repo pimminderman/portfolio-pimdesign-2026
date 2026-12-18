@@ -937,6 +937,19 @@
     body[data-portfolio-view="list"] .experience-section { display: none; }
 
     body[data-portfolio-view="list"] .case-index-section { display: block; }
+    .archive-section { display: none; width: var(--floating-panel-width); margin: 0 auto; }
+    body[data-portfolio-view="archive"] .archive-section { display: block; }
+    body[data-portfolio-view="archive"] .portfolio-story,
+    body[data-portfolio-view="archive"] .case-index-section,
+    body[data-portfolio-view="archive"] .other-projects,
+    body[data-portfolio-view="archive"] .experience-section { display: none; }
+    .archive-intro, .archive-project { background: var(--card); border-radius: 12px; overflow: hidden; }
+    .archive-intro { padding: 28px; margin-bottom: 24px; }
+    .archive-intro h2, .archive-project h3 { margin: 0; color: var(--ink); }
+    .archive-intro p, .archive-project p { color: var(--muted); line-height: 1.6; margin: 12px 0 0; }
+    .archive-project { margin-bottom: 24px; }
+    .archive-project video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #101923; }
+    .archive-project-copy { padding: 20px; }
 
     body[data-portfolio-view="list"] .intro,
     body[data-portfolio-view="story"] .intro { padding-bottom: 40px; }
@@ -3078,6 +3091,7 @@
     <nav class="portfolio-navigation" aria-label="Portfolio sections">
       <button type="button" data-nav-target="work" aria-pressed="false">Work</button>
       <button type="button" data-nav-target="about" aria-pressed="true">Story</button>
+      <button type="button" data-nav-target="archive" aria-pressed="false">Archive</button>
     </nav>
     <div class="connect-control">
       <button class="connect-toggle" type="button" aria-label="Connect" aria-expanded="false" aria-haspopup="menu" aria-controls="connect-menu">
@@ -3392,6 +3406,25 @@
       </div>
       <div class="story-copyright">© 2026 Pim Minderman</div>
       </div>
+    </section>
+    <section id="archive" class="archive-section" aria-labelledby="archive-heading">
+      <div class="archive-intro">
+        <h2 id="archive-heading">Archive</h2>
+        <p>A collection of earlier work, highlighting distinctive interface design from my time at AKQA.</p>
+      </div>
+      <article class="archive-project">
+        <video controls playsinline preload="none" aria-label="Toyota project interface walkthrough" src="assets/akqa-toyota.mp4"></video>
+        <div class="archive-project-copy"><h3>Toyota</h3><p>AKQA · Digital experience</p></div>
+      </article>
+      <article class="archive-project">
+        <video controls playsinline preload="none" aria-label="Swarovski project interface walkthrough" src="assets/akqa-swarovski.mp4"></video>
+        <div class="archive-project-copy"><h3>Swarovski</h3><p>AKQA · Digital experience</p></div>
+      </article>
+      <article class="archive-project">
+        <video controls playsinline preload="none" aria-label="Van Lanschot project interface walkthrough" src="assets/akqa-van-lanschot.mp4"></video>
+        <div class="archive-project-copy"><h3>Van Lanschot</h3><p>AKQA · Digital experience</p></div>
+      </article>
+      <div class="story-copyright">© 2026 Pim Minderman</div>
     </section>
   </main>
 
@@ -3876,7 +3909,7 @@
       document.body.classList.remove('portfolio-view-list-entering');
       document.body.classList.remove('portfolio-view-list-leaving', 'portfolio-view-story-entering');
 
-      if (!animate || !currentView || currentView === view || shouldReduceMotion()) {
+      if (!animate || !currentView || currentView === view || currentView === 'archive' || view === 'archive' || shouldReduceMotion()) {
         storyView.classList.remove('is-leaving');
         applyPortfolioView(view);
         return;
@@ -3908,7 +3941,8 @@
 
     const navigationTargets = {
       about: { view: 'story', element: document.querySelector('#about') },
-      work: { view: 'list', element: document.querySelector('#case-index') }
+      work: { view: 'list', element: document.querySelector('#case-index') },
+      archive: { view: 'archive', element: document.querySelector('#archive') }
     };
 
     function updateNavigationIndicator() {
