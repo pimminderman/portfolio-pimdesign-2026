@@ -3,7 +3,7 @@
 .detail-stats{margin:18px 0}.detail-stats .stat{padding:14px}.detail-stats .stat strong{font-size:24px}.detail-scroll{overflow:auto;margin-top:18px}.detail-table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}.detail-table th,.detail-table td{padding:11px 9px;border-bottom:1px solid #e4e6e9;text-align:right}.detail-table th:first-child,.detail-table td:first-child{text-align:left}.detail-table th{color:#59616c;font-size:12px}.detail-table tbody tr:last-child td{border-bottom:0}.file-label{flex:0 1 auto;min-width:0}.detail-bar{height:5px;border-radius:4px;background:#dfe3e9;margin-top:5px;max-width:180px;overflow:hidden}.detail-bar span{display:block;height:100%;background:#526e8f}
 </style><main><header><div><div class="muted">PIM DESIGN / PRIVATE WORKSPACE</div><h1>Application analytics</h1><p>Generate unique portfolio links and connect engagement to each application.</p></div><a class="btn" href="https://analytics.google.com/analytics/web/#/a54988840p493133920/reports/intelligenthome" target="_blank" rel="noopener">Open Google Analytics ↗</a></header>
 <div class="stats"><div class="stat">Applications<strong id="count">0</strong></div><div class="stat">Measured visits<strong id="visits">—</strong><span class="muted">GA4 synced or manually entered</span></div><div class="stat">With recorded visits<strong id="viewed">—</strong></div></div>
-<section class="panel"><h2>Google Analytics sync</h2><p>Connect your Google account with read-only access to property 493133920. Sync session counts and detailed case-study reports for registered campaigns. Only consented and recorded traffic is included.</p><div class="actions"><button type="button" id="ga-sync" class="primary">Connect Google &amp; sync</button><button type="button" id="ga-disconnect" hidden>Disconnect</button></div><p id="ga-status" role="status" aria-live="polite">Not connected. No credentials stored.</p></section><section class="panel"><h2>Private analytics reports</h2><p>Open your Google-authenticated reporting endpoint to view the latest spreadsheet results. The dashboard does not automatically import these results; access remains controlled by Google.</p><div class="actions"><a class="btn" href="https://script.google.com/macros/s/AKfycbzDh4J38R6rnRAT57cZ7iz8w5EbQVuX0JZM62ERc5fte98Xgtyeq54i7JZwuLIJB9wIvA/exec" target="_blank" rel="noopener noreferrer">Open private analytics report ↗</a></div></section><section class="panel" id="case-analytics"><header><div><h2>Case-study engagement</h2><p class="muted">GA4 recorded activity · all portfolio traffic or one application campaign</p></div><label>Report scope<select id="detail-scope"><option value="all">All portfolio traffic (incl. tests)</option></select></label></header>
+<section class="panel"><h2>Google Analytics sync</h2><p>Connect your Google account with read-only access to property 493133920. Sync case-study engagement for all portfolio traffic and session counts for any registered campaigns. Only consented and recorded traffic is included.</p><div class="actions"><button type="button" id="ga-sync" class="primary">Connect Google &amp; sync</button><button type="button" id="ga-disconnect" hidden>Disconnect</button></div><p id="ga-status" role="status" aria-live="polite">Not connected. No credentials stored.</p></section><section class="panel"><h2>Private analytics reports</h2><p>Open your Google-authenticated reporting endpoint to view the latest spreadsheet results. The dashboard does not automatically import these results; access remains controlled by Google.</p><div class="actions"><a class="btn" href="https://script.google.com/macros/s/AKfycbzDh4J38R6rnRAT57cZ7iz8w5EbQVuX0JZM62ERc5fte98Xgtyeq54i7JZwuLIJB9wIvA/exec" target="_blank" rel="noopener noreferrer">Open private analytics report ↗</a></div></section><section class="panel" id="case-analytics"><header><div><h2>Case-study engagement</h2><p class="muted">GA4 recorded activity · all portfolio traffic or one application campaign</p></div><label>Report scope<select id="detail-scope"><option value="all">All portfolio traffic (incl. tests)</option></select></label></header>
 <div class="stats detail-stats"><div class="stat">Case-study opens<strong id="detail-opens">—</strong></div><div class="stat">Active time / open<strong id="detail-time">—</strong></div><div class="stat">Story opens<strong id="detail-story">—</strong></div><div class="stat">Cards opens<strong id="detail-cards">—</strong></div></div>
 <div class="actions"><a class="btn" href="https://script.google.com/macros/s/AKfycbzDh4J38R6rnRAT57cZ7iz8w5EbQVuX0JZM62ERc5fte98Xgtyeq54i7JZwuLIJB9wIvA/exec?view=case-studies" target="_blank" rel="noopener noreferrer">Open private hourly case-study report ↗</a><label class="file-label">Import private CSV snapshot<input id="detail-import" type="file" accept=".csv,text/csv"></label><button id="detail-refresh" type="button">Sync with Google</button></div>
 <p id="detail-status" role="status">No detailed report loaded. Connect Google, or import a CSV from your private hourly report.</p>
@@ -21,9 +21,11 @@ const gaStatus=$('ga-status'),gaSync=$('ga-sync'),gaDisconnect=$('ga-disconnect'
 function gaState(message){gaStatus.textContent=message}
 function gaReset(){gaToken='';gaExpiry=0;gaSync.textContent='Connect Google & sync';gaDisconnect.hidden=true}
 async function gaReport(){
- if(!rows.length){gaState('Register at least one application before syncing.');return}
  if(!gaToken||Date.now()>=gaExpiry){gaReset();gaState('Authorise Google to continue.');return}
- gaSync.disabled=true;gaState('Retrieving campaign sessions from Google Analytics…');
+ gaSync.disabled=true;$('detail-refresh').disabled=true;gaState('Retrieving Google Analytics reports…');
+ let campaignError='';
+ try{
+ if(rows.length){
  try{
  const ids=[...new Set(rows.map(r=>r.id))].filter(id=>/^app_[a-z0-9]{4,64}$/i.test(id));
  if(!ids.length)throw Error('No valid campaign IDs.');
@@ -39,11 +41,14 @@ async function gaReport(){
  }
  for(const r of rows){if(ids.includes(r.id))r.visits=results.get(r.id)||0}
  save();render();gaState('Synced '+ids.length+' campaigns · '+new Date().toLocaleString()+' · '+start+' to today. Zero means no sessions returned, not proof of no visits.');
- await gaDetailReport();
- }catch(err){gaState('Sync failed: '+err.message)}finally{gaSync.disabled=false}
+ }catch(err){campaignError=err.message;gaState('Campaign sync failed: '+campaignError)}
+ }else{gaState('Connected. No local applications registered; syncing all portfolio traffic.')}
+ if(!gaToken){$('detail-status').textContent='Google authorization expired. Connect again to retrieve case-study engagement.';return}
+ const detailed=await gaDetailReport();
+ if(!rows.length)gaState(detailed?'All-traffic case-study report synced. Register applications to measure individual campaigns.':'Connected, but the case-study report could not be retrieved. See its status below.');
+ }finally{gaSync.disabled=false;$('detail-refresh').disabled=false}
 }
 gaSync.onclick=()=>{
- if(!rows.length){gaState('Register at least one application before syncing.');return}
  if(gaToken&&Date.now()<gaExpiry){gaReport();return}
  if(!window.google?.accounts?.oauth2){gaState('Google sign-in has not loaded. Refresh or try a normal browser tab.');return}
  gaClient=google.accounts.oauth2.initTokenClient({client_id:'844563463824-9lrbh6h08s2qhvbtl1s5c6622lpc5gu7.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/analytics.readonly',callback:response=>{
@@ -125,7 +130,7 @@ function renderDetail(){
  const data=detailRows.filter(r=>r[0]===scope.value),summary=data.find(r=>r[3]==='__summary__');
  const tbody=$('detail-cases'),actions=$('detail-actions');tbody.replaceChildren();actions.replaceChildren();
  for(const id of ['detail-opens','detail-time','detail-story','detail-cards'])$(id).textContent='—';
- if(!summary){addDetailRow(tbody,['No report for this scope','—','—','—','—','—','—','—','—','—']);addDetailRow(actions,['No report for this scope','—']);$('detail-status').textContent='No detailed report loaded for this scope.';return}
+ if(!summary){addDetailRow(tbody,['No report for this scope','—','—','—','—','—','—','—','—','—']);addDetailRow(actions,['No report for this scope','—']);$('detail-status').textContent='No detailed report loaded for this scope. Select Sync with Google, or import your private report CSV.';return}
  const d=data.filter(r=>r[3]!=='__summary__'), aggregates=new Map();
  for(const r of d){if(!aggregates.has(r[3]))aggregates.set(r[3],{open:0,story:0,cards:0,sec:0,scroll:[0,0,0,0]});const a=aggregates.get(r[3]);a.open+=r[5];if(r[4]==='story')a.story+=r[5];if(r[4]==='cards')a.cards+=r[5];a.sec+=r[6];for(let i=0;i<4;i++)a.scroll[i]+=r[7+i]}
  $('detail-opens').textContent=fmt(summary[5]);$('detail-time').textContent=summary[5]?duration(summary[6]/summary[5]):'—';
@@ -165,8 +170,8 @@ async function gaDetailReport(){
   }
   result.push(...portfolioRows(scope,end,synced,...decoded));
  }
- storeDetail(result);
- }catch(err){$('detail-status').textContent='Detailed sync failed: '+err.message+' Previous detailed report retained. Check GA4 custom definitions or import the private hourly CSV.'}
+ storeDetail(result);return true;
+ }catch(err){$('detail-status').textContent='Detailed sync failed: '+err.message+' Previous detailed report retained. Check GA4 custom definitions or import the private hourly CSV.';return false}
 }
 renderDetail();
 
