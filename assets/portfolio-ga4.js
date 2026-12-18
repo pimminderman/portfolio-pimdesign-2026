@@ -76,17 +76,64 @@
       });
     }
     panel.hidden = true;
+    updateSettings();
   }
   const style = document.createElement('style');
-  style.textContent = '#pim-privacy-panel[hidden]{display:none!important} #pim-privacy-panel{position:fixed;bottom:48px;right:12px;z-index:2147483647;max-width:340px;width:calc(100% - 24px);box-sizing:border-box;background:#fff;color:#222;padding:16px;border:1px solid #aaa;border-radius:12px;font:14px/1.5 system-ui;box-shadow:0 4px 20px #0002} #pim-privacy-panel button,#pim-privacy-settings{font:13px system-ui;color:#222;background:#fff;border:1px solid #999;border-radius:6px;padding:8px;cursor:pointer} #pim-privacy-settings{position:fixed;right:12px;bottom:10px;z-index:2147483646}';
+  style.textContent = `
+    #pim-privacy-panel[hidden]{display:none!important}
+    #pim-privacy-panel{margin-top:12px;max-width:420px;box-sizing:border-box;color:inherit;padding:16px;border:1px solid currentColor;border-radius:12px;font:14px/1.5 system-ui}
+    #pim-privacy-panel p{margin:8px 0 12px}
+    #pim-privacy-panel button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:6px 10px;cursor:pointer}
+    .pim-privacy-footer{margin-top:6px;font-size:var(--minimum-readable-text, 13px);line-height:1.5;color:var(--muted, inherit)}
+    .pim-privacy-footer button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+    .pim-privacy-footer button:focus-visible,#pim-privacy-panel button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+  `;
   document.head.append(style);
   const panel = document.createElement('section');
   panel.id='pim-privacy-panel'; panel.setAttribute('aria-label','Analytics preferences');
   panel.innerHTML='<strong>Optional analytics</strong><p>Google Analytics helps me understand which portfolio projects are viewed and how application links perform. It uses cookies if you allow it. Advertising tracking is disabled. You can change your choice anytime. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a>.</p><button type="button" data-choice="yes">Allow analytics</button> <button type="button" data-choice="no">Decline</button>';
-  panel.hidden = preference === 'yes' || preference === 'no';
+  panel.hidden = true;
   panel.addEventListener('click',e=>{const choice=e.target.closest('button')?.dataset.choice;if(choice)choose(choice);});
-  const settings=document.createElement('button');settings.type='button';settings.id='pim-privacy-settings';settings.textContent='Analytics preferences';settings.onclick=()=>{panel.hidden=!panel.hidden;};
-  document.body.append(panel,settings);
+  const controls = [];
+  function updateSettings() {
+    const status = preference === 'yes' ? 'Analytics preferences: allowed.' :
+      preference === 'no' ? 'Analytics preferences: declined.' : 'Analytics preferences: not set.';
+    controls.forEach(({text, button}) => {
+      text.textContent = status + ' ';
+      button.textContent = preference === 'yes' || preference === 'no' ? 'Change preferences' : 'Set preferences';
+      button.setAttribute('aria-expanded', String(!panel.hidden && panel.parentElement === button.parentElement));
+    });
+  }
+  document.querySelectorAll('.story-copyright, .footer-copyright').forEach(copyright => {
+    const footer = document.createElement('div');
+    footer.className = 'pim-privacy-footer';
+    const text = document.createElement('span');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-controls', panel.id);
+    button.onclick = () => {
+      const wasOpen = !panel.hidden && panel.parentElement === footer;
+      footer.append(panel);
+      panel.hidden = wasOpen;
+      updateSettings();
+    };
+    footer.append(text, button);
+    copyright.after(footer);
+    controls.push({text, button});
+  });
+  if (!controls.length) {
+    const footer = document.createElement('div');
+    footer.className = 'pim-privacy-footer';
+    const text = document.createElement('span');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-controls', panel.id);
+    button.onclick = () => { panel.hidden = !panel.hidden; updateSettings(); };
+    footer.append(text, button, panel);
+    document.body.append(footer);
+    controls.push({text, button});
+  } else controls[0].button.parentElement.append(panel);
+  updateSettings();
   if(preference==='yes')start();
   setInterval(()=>{route();tick();if(elapsed>=15000)flush();},1000);
   document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)flush();});
