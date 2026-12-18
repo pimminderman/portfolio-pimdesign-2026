@@ -4667,9 +4667,9 @@
 
     function appendCertificationExamples(story, chapter, decisionItems) {
       const rationale = [
-        'To make client demand for certification data visible through usage, we let clients initiate a certification lookup from a clear discovery trigger.',
-        'The same evidence needed to support quick decisions and deeper investigation. We presented it through cards, rich tooltips, tables and drawers, and made it accessible from multiple areas of the platform to improve discoverability and usability.',
-        'Certifications were one part of a broader security picture. We built on scalable discovery and evidence patterns so a supplier security profile could grow as new data sources were ingested over time.'
+          'To make client demand for certification data visible through usage, I designed a clear trigger for clients to initiate a certification lookup.',
+          'The same evidence needed to support quick decisions and deeper investigation. I presented it through cards, rich tooltips, tables and drawers, making it accessible from multiple areas of the platform.',
+          'Certifications were one part of a broader security picture. I built on scalable discovery and evidence patterns so a supplier security profile could grow as new data sources were ingested over time.'
       ];
       certificationExamples.forEach(example => {
         const section = document.createElement('section');
@@ -4808,12 +4808,12 @@
       const decisions = [
         {
           title: 'Start with immediate company insights, then build toward a broader AI roadmap.',
-          rationale: 'To solve the reuse problem, we envisioned a suite of AI-powered solutions rather than isolated, ad hoc answers. We focused the first iteration on a small but useful step: immediate company insights, with an overall portfolio view. Starting with preset, broadly useful insights gave us a foundation for a roadmap toward more clarity and depth.',
+          rationale: 'To solve the reuse problem, I envisioned a suite of AI-powered solutions rather than isolated, ad hoc answers. I focused the first iteration on immediate company insights, with an overall portfolio view. Preset insights provided a foundation for a broader roadmap.',
           media: [{ label: 'Strategy', src: 'assets/ai-insights-full-view.png', alt: 'Strategy for Clarity AI Insights, connecting portfolio analysis with company-level reporting.' }]
         },
         {
           title: 'Make every insight traceable to its source data.',
-          rationale: 'In collaboration with our Head of Design, we iterated the AI Insights modal and panel to surface immediate data returns without requiring a search. We kept every insight connected to its underlying data so people could check accuracy and context, and constrained generated output to scores and their drivers after testing showed open-ended responses could introduce unsupported information.',
+          rationale: 'In collaboration with the Head of Design, I iterated the AI Insights modal and panel to surface immediate data returns without requiring a search. I kept insights connected to their underlying data and constrained generated output to scores and their drivers after testing showed open-ended responses could introduce unsupported information.',
           media: [
             { label: 'Platform design', src: 'assets/clarity-insights-platform.png', alt: 'Clarity AI Insights modal and panel in the platform design.' },
             { label: 'AI Assistant panel', src: 'assets/clarity-ai-insights-assistant.png', alt: 'Clarity AI ESG Risk portfolio with the AI Assistant panel open.' }
@@ -4821,7 +4821,7 @@
         },
         {
           title: 'Extend insights into configurable, shareable reports.',
-          rationale: 'We carried the same analysis into report designs so investors could share portfolio and company insights and continue their work in the tools they already use.',
+          rationale: 'I carried the same analysis into report designs so investors could share portfolio and company insights and continue their work in the tools they already use.',
           media: [{ label: 'Reports', src: 'assets/industry-performance.svg', alt: 'Clarity AI industry performance report design.' }]
         }
       ];
@@ -4829,7 +4829,7 @@
       const title = document.createElement('h3');
       title.textContent = 'Design decisions';
       const intro = document.createElement('p');
-      intro.textContent = 'We shaped the AI experience through focused iterations, pairing each decision with the design work it informed.';
+      intro.textContent = 'I shaped the AI experience through focused iterations, pairing each decision with the design work it informed.';
       chapter.replaceChildren(title, intro);
       decisions.forEach((decision, index) => {
         const section = document.createElement('section');
@@ -4953,13 +4953,13 @@
         const supplierTitle = document.createElement('h4');
         supplierTitle.textContent = 'Supplier data';
         const supplierCopy = document.createElement('p');
-        supplierCopy.textContent = 'As part of the Supplier Data team, we needed to find ways to bring in more security data from suppliers, whether they were engaged, connected or dormant in our clients’ networks.';
+        supplierCopy.textContent = 'As part of the Supplier Data team, I explored ways to bring in more security data from suppliers, whether they were engaged, connected or dormant in our clients’ networks.';
         supplierIntro.append(supplierTitle, supplierCopy);
         story.append(supplierIntro);
       }
       const unravelledProblems = {
         'ai-insights': [
-          'Customers lacked the ability to create compelling narratives from our data.',
+          'Customers lacked the ability to create compelling narratives from the platform’s data.',
           'Customers managed portfolios of thousands of companies and needed to assess them at scale.',
           'Customers did not always know every methodology by heart.'
         ],
@@ -4973,7 +4973,7 @@
         challengesSection = document.createElement('section');
         challengesSection.className = 'case-challenges';
         const challengesTitle = document.createElement('h4');
-        challengesTitle.textContent = 'What problems we unravelled';
+      challengesTitle.textContent = 'Problems I investigated';
         const challengesList = document.createElement('ul');
         unravelledProblems.forEach(problem => {
           const item = document.createElement('li');
@@ -5026,7 +5026,7 @@
         const decisionTitle = document.createElement('h3');
         decisionTitle.textContent = 'Design decisions';
         const decisionIntro = document.createElement('p');
-        decisionIntro.append(document.createTextNode('The success of this product depended on contributions across the team. These three design decisions explain the direction we took, why we chose it and how it shaped the experience. Curious how the flow feels in practice? '));
+        decisionIntro.append(document.createTextNode('The success of this product depended on contributions across the team. These three design decisions explain the direction I took, why I chose it and how it shaped the experience. Curious how the flow feels in practice? '));
         const prototypeLink = document.createElement('a');
         prototypeLink.className = 'prototype-link-button';
         prototypeLink.href = 'https://supplier-certifications-live.pim-minderman89.chatgpt.site/';
